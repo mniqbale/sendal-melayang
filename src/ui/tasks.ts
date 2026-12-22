@@ -31,7 +31,7 @@ export function showTaskCount(s: Saved): void {
   refreshDaily(s);
   const n = rewardsReady(s);
   const badge = $('task-count');
-  badge.textContent = n ? `${n} hadiah!` : 'Hari ini';
+  badge.textContent = n ? `${n} hadiah` : '';
   badge.classList.toggle('hot', n > 0);
 }
 

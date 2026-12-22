@@ -84,25 +84,29 @@
   <div class="purse">
     <span id="shop-coins" class="coin" aria-label="Koin">0</span>
     <span id="star-count" class="starry" aria-label="Bintang">0</span>
-    <button id="settings-btn" class="round" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></button>
+    <button id="settings-btn" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg><b>Pengaturan</b></button>
   </div>
   <h1 class="brand"><img id="logo" alt="Sendal Melayang" hidden><span id="title">Sendal <br>Melayang</span></h1>
   <div class="deck">
-    <div id="maps" role="radiogroup" aria-label="Pilih lokasi"></div>
+    <div class="pick">
+      <h2 id="maps-title">Pilihan Map</h2>
+      <p id="map-note" role="status"></p>
+    </div>
+    <div id="maps" role="radiogroup" aria-labelledby="maps-title"></div>
     <div class="start">
-      <p id="best" role="status"></p>
       <button id="play" class="go" type="button">Ambil sandal!</button>
       <label class="from" hidden>Mulai dari level <select id="from"></select></label>
     </div>
     <nav class="dock" aria-label="Menu lain">
-      <button id="shop-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6q-1.5 2.5-4.5 0-3 2.5-4.5 0-1.500 2.5-4.500 0-3 2.5-4.500 0M10 20v-5h4v5"/></svg><b>Lapak</b></button>
-      <button id="tasks-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8l1.4 1.4L13 7M9 14l1.4 1.4L13 13M15.5 8.5h.1M15.5 14.5h.1"/></svg><b>Tugas</b><span id="task-count"></span></button>
-      <button id="album-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5q4-2 8 1v14q-4-3-8-1zM20 5q-4-2-8 1v14q4-3 8-1z"/></svg><b>Buku Anomali</b><span id="book-count"></span></button>
+      <button id="shop-btn" class="t-shop" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#c98a4b" d="M8 22h32v20H8z"/><path fill="#7a4a22" d="M27 27h9v15h-9z"/><path fill="#bfe6ff" d="M12 27h11v8H12z"/><path fill="#fff" d="M9 7h30l5 14q-3 5-7 1-3.500 4-6.500 0-3 4-6.500 0-3.500 4-6.500 0-3 4-6.500 0-4 4-7-1z"/><path fill="#e8322b" d="M9 7h7l-2 14.500Q9 26 4 21zM22 7h4.500l1 14.500q-3.500 4-7 0zM33 7h6l5 14q-4 5-8.500.5z"/></svg><b>Lapak</b></button>
+      <button id="tasks-btn" class="t-task" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#b9703a" d="M8 8h32v36H8z"/><path fill="#fffdf5" d="M13 13h22v26H13z"/><path fill="#ffcf33" d="M17 5h14v9H17z"/><path fill="none" stroke="#12833f" stroke-width="4" d="m16 22 3 3 5-6M16 32l3 3 5-6"/><path fill="none" d="M28 23h4M28 33h4"/></svg><b>Tugas</b><span id="task-count"></span></button>
+      <button id="album-btn" class="t-book" type="button" aria-label="Buku Anomali" aria-describedby="book-count"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fffdf5" d="M11 35h29v8H11q-4-4 0-8z"/><path fill="#d92323" d="M12 4h28v31H12q-4 0-4 4V8q0-4 4-4z"/><path fill="#8f1414" d="M12 4h4v31h-4q-4 0-4 4V8q0-4 4-4z"/><path fill="#ffcf33" d="m28 10 3 6.300 6.500.9-4.700 4.600 1.100 6.700-5.900-3.200-5.900 3.200 1.100-6.700-4.700-4.600 6.500-.9z"/></svg><b>Buku<i> Anomali</i></b><span id="book-count"></span></button>
+      <button id="guide-btn" class="t-guide" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#9aa3b5" d="M21 30h6v15h-6z"/><path fill="#ffcf33" d="M24 3 43 20 24 37 5 20z"/><path fill="none" stroke-width="4.500" d="M19 16q0-5 5-5t5 4.500q0 3-5 5.500v1M24 28.500v.2"/></svg><b>Petunjuk</b></button>
+      <button id="creator-btn" class="t-maker" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fffdf5" d="M7 45q1-10 17-10t17 10z"/><path fill="#e8a56b" d="M11 18h26v8q0 13-13 13T11 26z"/><path fill="#2a2233" d="M10 19 12.500 6q11.500-4 23 0L38 19q-14-4-28 0z"/><path fill="none" d="M18 25v.2M30 25v.2M18 31q6 5 12 0"/></svg><b>Pembuat</b></button>
     </nav>
     <p class="foot">
-      <button id="guide-btn" type="button">Petunjuk</button>
-      <button id="creator-btn" type="button">Pembuat</button>
-      <button id="open-all" type="button" hidden>Buka semua lokasi (mode uji)</button>
+      <span id="version"></span>
+      <button id="open-all" type="button" hidden>Buka semua map (mode uji)</button>
     </p>
   </div>
 </main>

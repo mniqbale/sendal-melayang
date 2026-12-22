@@ -314,43 +314,82 @@ body.playing #danger.on { opacity: 1; }
 @keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 .start { width: min(440px, 100%); padding: 0 16px; }
-#best { margin: 0 0 8px; min-height: 1.4em; text-align: center; font-size: 15px; font-weight: 700; }
 .start .go { min-height: 66px; font-size: 31px; border-radius: 18px; }
 
-/* Menu lain: satu baris ikon tanpa kotak, supaya tombol main tetap yang paling menonjol. */
-.dock { width: min(440px, 100%); padding: 0 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dock button { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 64px; padding: 6px 2px; border: 0; border-radius: 12px; background: none; color: #fff; line-height: 1.1; }
-.dock button:hover { background: rgb(255 255 255 / .12); }
-.dock svg { width: 32px; height: 32px; stroke-width: 2.2; color: var(--yellow); }
-.dock b { font: 400 16px/1.1 'Lilita One', sans-serif; }
-.dock span { font-size: 13px; font-weight: 700; opacity: .85; }
-.dock .hot { opacity: 1; padding: 1px 9px; border-radius: 9px; background: var(--red); }
-.foot { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; }
-.foot button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Judul pilihan map, dengan keterangan map yang sedang dipilih. */
+.pick { width: min(1080px, 100%); padding: 0 16px; display: flex; margin-bottom: -6px; }
+.pick h2 { flex: none; padding: 7px 14px 6px; border: 3px solid var(--ink); border-radius: 12px 0 0 12px; background: var(--yellow); }
+.pick p { flex: 0 1 auto; display: flex; align-items: center; padding: 4px 14px; border: 3px solid var(--ink); border-left: 0; border-radius: 0 12px 12px 0; background: var(--ink); }
+.pick h2 { font-size: 23px; line-height: 1; color: var(--ink); text-shadow: none; white-space: nowrap; }
+.pick p { margin: 0; font-size: 15px; line-height: 1.2; font-weight: 700; }
+#maps .record { align-self: flex-start; margin-top: 3px; padding: 1px 9px; border-radius: 9px; background: var(--yellow); color: var(--ink); font-weight: 900; }
+
+/* Menu lain: tombol tebal berwarna yang ambles waktu ditekan. */
+.dock { width: min(620px, 100%); padding: 0 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.dock button { --face: #ffcf33; --edge: #c98a00; position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 92px; padding: 8px 2px 13px; border: 4px solid var(--ink); border-radius: 18px;
+  background: var(--face); box-shadow: inset 0 -7px 0 var(--edge), inset 0 4px 0 rgb(255 255 255 / .45), 0 5px 0 var(--ink); color: #fff; line-height: 1; transition: transform .08s, box-shadow .08s; }
+.dock .t-task { --face: #35b765; --edge: #12833f; }
+.dock .t-book { --face: #5b8ff0; --edge: #1746a2; }
+.dock .t-guide { --face: #ff9440; --edge: #c4560c; }
+.dock .t-maker { --face: #b070dc; --edge: #7b3fa0; }
+.dock button:hover { filter: brightness(1.08); }
+.dock button:hover svg { transform: scale(1.1) rotate(-5deg); }
+.dock button:active { transform: translateY(5px); box-shadow: inset 0 -3px 0 var(--edge), inset 0 4px 0 rgb(255 255 255 / .45), 0 0 0 var(--ink); }
+.dock svg { width: 44px; height: 44px; stroke: var(--ink); stroke-width: 2.6; transition: transform .15s; }
+.dock b { font: 400 17px/1.05 'Lilita One', sans-serif; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.dock b i { font-style: normal; }
+.dock span { position: absolute; top: -11px; right: -7px; padding: 3px 8px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cloth); color: var(--ink); font-size: 13px; font-weight: 900; }
+.dock span:empty { display: none; }
+.dock .hot { background: var(--red); color: #fff; }
+.foot { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; font-size: 13px; font-weight: 700; }
+#version { opacity: .85; }
+.foot button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Layar lebar: tombol pengaturan pakai tulisan. Di HP cukup ikonnya. */
+#settings-btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 760px) and (min-height: 561px) {
+  #settings-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 16px 0 12px; border-radius: 23px; }
+  #settings-btn svg { width: 24px; height: 24px; }
+  #settings-btn b { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 'Lilita One', sans-serif; }
+}
 
 @media (max-width: 760px) {
   #maps { grid-auto-columns: min(74vw, 300px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; padding-bottom: 4px; }
   #maps::-webkit-scrollbar { display: none; }
   #maps button { scroll-snap-align: center; }
   #maps b { font-size: 22px; }
+  .pick h2 { font-size: 19px; padding-inline: 11px; display: flex; align-items: center; }
+  .pick p { min-height: 42px; padding-inline: 10px; font-size: 13px; }
+  .dock { gap: 6px; padding: 0 10px; }
+  .dock button { min-height: 80px; border-width: 3px; border-radius: 15px; }
+  .dock svg { width: 38px; height: 38px; }
+  .dock b { font-size: clamp(12px, 3.4vw, 16px); -webkit-text-stroke-width: 3px; }
+  .dock b i { display: none; }
+  .dock span { top: -10px; right: -4px; padding: 2px 5px; border-width: 2px; font-size: 12px; }
 }
 @media (max-height: 700px) and (max-width: 640px) { #maps button { aspect-ratio: 2.1 / 1; } .deck { gap: 6px; } .start .go { min-height: 58px; } }
-@media (max-height: 760px) and (min-width: 760px) { #maps { width: min(920px, 100%); } }
+@media (max-height: 760px) and (min-width: 760px) { #maps, .pick { width: min(920px, 100%); } }
 /* HP miring: logo dan tombol main di kiri, lokasi dan menu lain di kanan. */
 @media (max-height: 560px) and (min-width: 640px) {
   .title { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding-top: 8px; background: rgb(28 20 40 / .62); }
   .brand { position: absolute; top: 4px; left: 0; height: auto; min-height: 0; padding: 0; pointer-events: none; }
   #logo { max-width: 210px; animation: none; }
   .deck { align-self: end; grid-row: 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 0; }
-  #maps { grid-column: 1 / -1; grid-auto-columns: minmax(0, 1fr); padding: 4px 16px; gap: 10px; overflow: visible; }
+  #maps { grid-area: 2 / 1 / 3 / -1; grid-auto-columns: minmax(0, 1fr); padding: 4px 16px; gap: 10px; overflow: visible; }
   #maps button { aspect-ratio: 2 / 1; padding: 7px 10px; border-radius: 12px; }
   #maps b { font-size: 17px; }
   #maps span { font-size: 12px; }
-  .start { grid-row: 2 / span 2; }
+  .start { grid-area: 3 / 1 / 5 / 2; }
   .start .go { min-height: 54px; font-size: 26px; }
-  #best { font-size: 13px; margin-bottom: 4px; }
-  .dock button { min-height: 50px; }
-  .dock svg { width: 26px; height: 26px; }
+  .pick { grid-area: 1 / 1 / 2 / -1; width: 100%; margin-bottom: 0; }
+  .pick h2 { font-size: 17px; padding-block: 4px; }
+  .pick p { min-height: 0; font-size: 13px; }
+  .dock { gap: 8px; }
+  .dock button { min-height: 66px; padding: 4px 0 9px; border-width: 3px; border-radius: 14px; }
+  .dock svg { width: 30px; height: 30px; }
+  .dock b { font-size: 13px; -webkit-text-stroke-width: 3px; }
+  .dock b i { display: none; }
+  .dock span { padding: 1px 5px; border-width: 2px; font-size: 12px; }
   .foot { grid-column: 2; }
   .foot button { min-height: 36px; }
 }

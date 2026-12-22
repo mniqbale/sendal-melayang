@@ -82,7 +82,7 @@ const starsOf = (s: Saved, id: string): number => (s.stars[id] ?? []).reduce((a,
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>';
 /** Kartu lokasi. Yang terkunci menunjukkan berapa bintang lagi yang dibutuhkan. */
 export function showMaps(s: Saved, current: GameMap, open: (m: GameMap) => boolean, pick: (m: GameMap) => void): void {
-  const say = (text: string): void => { $('best').textContent = text; };
+  const say = (text: string): void => { $('map-note').textContent = text; };
   const cards = MAPS.map((m) => {
     const b = make('button');
     const ok = open(m);
@@ -92,7 +92,10 @@ export function showMaps(s: Saved, current: GameMap, open: (m: GameMap) => boole
     const best = s.best[m.id];
     const stars = starsOf(s, m.id);
     b.append(Object.assign(make('img'), { src: MAP_PICTURE[m.id], alt: '' }), make('b', m.name));
-    if (ok) b.append(make('span', best?.level ? `Level ${best.level}, ${stars} ★` : 'Belum dimainkan'));
+    if (ok) {
+      b.append(make('span', best?.level ? `Level ${best.level}, ${stars} ★` : 'Belum dimainkan'));
+      if (best?.score) b.append(Object.assign(make('span', `Rekor ${num.format(best.score)}`), { className: 'record' }));
+    }
     else {
       const need = UNLOCK[m.id]!;
       const have = allStars(s);
@@ -128,8 +131,7 @@ export function showMaps(s: Saved, current: GameMap, open: (m: GameMap) => boole
   const now = cards[MAPS.indexOf(current)]!;
   row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2;
   $('star-count').textContent = String(allStars(s));
-  const best = s.best[current.id];
-  say(best?.score ? `Rekor di sini: ${num.format(best.score)} poin.` : current.blurb);
+  say(current.blurb);
 }
 
 /** Tugas yang sedang dikerjakan di latihan. */
@@ -152,7 +154,7 @@ function missionRow(text: string, done?: boolean): HTMLLIElement {
 /** opened: nama lokasi yang baru saja terbuka. */
 export function showIntro(level: Level, report?: LevelReport, opened?: string): void {
   $('intro-unlock').hidden = !opened;
-  $('intro-unlock').textContent = opened ? `Lokasi baru terbuka: ${opened}! Pilih di menu utama.` : '';
+  $('intro-unlock').textContent = opened ? `Map baru terbuka: ${opened}! Pilih di menu utama.` : '';
   $('intro-result').hidden = !report;
   if (report) {
     const row = $('intro-stars');

@@ -509,12 +509,13 @@ function eggNow(id: string): void {
   window.setTimeout(() => { if (state === 'playing') scene.showEgg(id); }, 1500);
 }
 
+document.getElementById('version')!.textContent = `Versi ${__VERSION__}`;
 if (TEST_MODE) {
   const all = document.getElementById('open-all')!;
   all.hidden = false;
   all.addEventListener('click', () => {
     openAll = !openAll;
-    all.textContent = openAll ? 'Kunci lagi (mode uji)' : 'Buka semua lokasi (mode uji)';
+    all.textContent = openAll ? 'Kunci lagi (mode uji)' : 'Buka semua map (mode uji)';
     if (!openAll && !isOpen(saved, map.id)) whenAll(() => mapNow(MAPS[0]!));
     refreshMenu();
   });

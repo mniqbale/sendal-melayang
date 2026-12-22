@@ -14,7 +14,7 @@ Kamu punya sandal jepit, tiga lokasi rawan, dan kota yang makin kacau.
 - Tampol terus sampai **emosi penuh**, lalu **panggil emak-emak**. Cuma mereka yang mempan lawan **konvoi tot-tot-wiu-wiu**.
 - **Anomali emas** langsung bikin emosi penuh dan menjatuhkan koin.
 - Koinnya dibelanjakan di **Lapak Pak Soleh**. Beberapa setelan punya bonus rahasia.
-- Pemain baru mulai dari **latihan** singkat. Lokasi berikutnya terbuka dengan **bintang** dari tiap level.
+- Pemain baru mulai dari **latihan** singkat. Map berikutnya terbuka dengan **bintang** dari tiap level.
 - Kalau ada kerumunan di pinggir jalan, cepat klik. Itu kejadian langka buat **Buku Anomali**.
 
 Keyboard: `1`–`4` tampol per lajur, `E` panggil emak-emak, `V` lihat keributan, `P` jeda.
