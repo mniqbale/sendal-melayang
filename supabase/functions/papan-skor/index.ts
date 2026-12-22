@@ -53,7 +53,7 @@ async function board(map: string, all: boolean): Promise<unknown> {
   const k = `${map}|${all}`;
   const old = shelf.get(k);
   if (old && Date.now() - old.at < 15_000) return old.rows;
-  const rows = await rpc('ambil_papan', { p_map: map, p_semua: all });
+  const rows = await rpc('ambil_papan_v2', { p_map: map, p_semua: all });
   shelf.set(k, { at: Date.now(), rows });
   return rows;
 }
@@ -81,6 +81,17 @@ Deno.serve(async (req) => {
       return reply(200, { hasil: 'ok', tiket: await newTicket(data.map as string, data.dari) }, origin);
     }
 
+    /** Kode pengirim yang berganti tiap hari. Alamat aslinya tidak disimpan. */
+    const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'tanpa-alamat';
+    const sender = (await code('pengirim', `${new Date().toISOString().slice(0, 10)}|${ip}`)).slice(0, 32);
+
+    if (data.aksi === 'lapor') {
+      if (!Number.isSafeInteger(data.id) || (data.id as number) < 1) return reply(400, { hasil: 'tidak lengkap' }, origin);
+      const hasil = await rpc<string>('lapor_nama', { p_pelapor: sender, p_id: data.id });
+      shelf.clear();
+      return reply(hasil === 'ok' ? 200 : 429, { hasil }, origin);
+    }
+
     // Kode acak perangkat. Yang disimpan cuma samarannya.
     if (typeof data.pemain !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(data.pemain)) return reply(400, { hasil: 'tidak lengkap' }, origin);
     const player = (await code('pemain', data.pemain)).slice(0, 40);
@@ -100,9 +111,8 @@ Deno.serve(async (req) => {
     const level = data.level as number;
     if (!plausible({ from: ticket.from, level, score, seconds: ticket.seconds })) return reply(422, { hasil: 'tidak wajar' }, origin);
 
-    const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'tanpa-alamat';
     const out = await rpc<{ hasil: string }>('terima_skor', {
-      p_pengirim: (await code('pengirim', `${new Date().toISOString().slice(0, 10)}|${ip}`)).slice(0, 32),
+      p_pengirim: sender,
       p_tiket: ticket.id, p_pemain: player, p_map: ticket.map, p_skor: score, p_level: level, p_nama: name,
       p_negara: safeCountry(data.negara),
       p_versi: typeof data.versi === 'string' && /^[\w.-]{1,20}$/.test(data.versi) ? data.versi : '',

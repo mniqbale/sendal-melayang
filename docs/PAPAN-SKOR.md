@@ -10,6 +10,14 @@ Peringkat tiap map, mingguan (mulai lagi tiap Senin, waktu Jakarta) dan sepanjan
 
 Batas wajarnya ada di `supabase/functions/papan-skor/aturan.ts`. File itu ikut diuji di `tests/board.test.ts`. **Kalau poin atau level game diubah, jalankan tesnya**, lalu deploy ulang fungsinya kalau batasnya perlu dinaikkan.
 
+## Nama yang tidak pantas
+
+Nama diisi pemain sendiri, dan itu ditulis jelas di halamannya. Lapisannya:
+
+1. Server menolak kata kasar, promosi judi, link, dan nama yang menyamar jadi pengurus. Daftarnya di `aturan.ts`.
+2. Tiap baris punya tombol lapor. Kalau ada 3 pelapor berbeda, namanya jadi "Disembunyikan". Skornya tetap tampil, supaya tombol ini tidak bisa dipakai menjatuhkan saingan.
+3. Kolom `laporan` di tabel `skor` menunjukkan mana yang perlu dicek. Urutkan dari yang terbesar. Kalau namanya ternyata wajar, ganti `nama_aman` jadi `true`.
+
 ## Mengurus papan
 
 Buka proyek Supabase `sendal-melayang`, lalu **Table Editor > skor**. Untuk menyembunyikan nama atau skor yang mengganggu, ganti `tampil` jadi `false`. Skor berikutnya dari perangkat yang sama ikut tersembunyi.

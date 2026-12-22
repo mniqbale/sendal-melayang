@@ -97,7 +97,7 @@ export function parseSaved(raw: string | null): Saved {
     out.agreed = o.agreed === true;
     const who = (typeof o.player === 'object' && o.player !== null ? o.player : {}) as Record<string, unknown>;
     if (typeof who.id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(who.id)) out.player.id = who.id;
-    if (typeof who.name === 'string') out.player.name = who.name.slice(0, 20);
+    if (typeof who.name === 'string') out.player.name = who.name.slice(0, 60);
     out.player.flag = who.flag !== false;
     // Yang sudah pernah main sebelum tutorial ada tidak dipaksa ikut.
     out.tutored = o.tutored === true || Object.keys(out.best).length > 0;

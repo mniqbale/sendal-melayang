@@ -44,7 +44,7 @@ it('skor karangan ditolak', () => {
 
 it('nama disaring: link, kode, dan kata kasar ditolak, nama biasa lolos', () => {
   for (const good of ['Budi', 'Emak Matic', 'Siti_99', 'Nazila', 'Kasur Empuk', 'Asuransi', 'José', '田中さん'.slice(0, 2), 'Pak-RT 05']) expect(safeName(good), good).toBe(good);
-  for (const bad of ['', 'x', ' ', '___', '<b>x</b>', "a'; drop", 'slot88.com', 'http://a', 'a\u202eb', 'k0nt0l', 'K o n t o l', 'koonntooll', 'SL0T gacor', 'Admin', 'mniqbale', 'a'.repeat(21), 5, null]) expect(safeName(bad), String(bad)).toBeNull();
+  for (const bad of ['', 'x', ' ', '___', '<b>x</b>', "a'; drop", 'slot88.com', 'http://a', 'a\u202eb', 'k0nt0l', 'K o n t o l', 'koonntooll', 'SL0T gacor', 'Admin', 'mniqbale', 'a'.repeat(31), 5, null]) expect(safeName(bad), String(bad)).toBeNull();
   expect(safeName('  Emak   Matic ')).toBe('Emak Matic');
 });
 
@@ -68,7 +68,8 @@ it('negara dibaca dari zona waktu, termasuk nama lamanya', () => {
 it('isi papan dari server tidak dipercaya mentah-mentah', () => {
   expect(parseRows(null)).toBeNull();
   expect(parseRows([{ nama: 'Budi', negara: 'ID', skor: 10, level: 1 }, { nama: 5 }, null, { nama: 'A', negara: '<b>', skor: 1, level: 1 }]))
-    .toEqual([{ name: 'Budi', country: 'ID', score: 10, level: 1 }, { name: 'A', country: null, score: 1, level: 1 }]);
+    .toEqual([{ id: null, name: 'Budi', country: 'ID', score: 10, level: 1 }, { id: null, name: 'A', country: null, score: 1, level: 1 }]);
+  expect(parseRows([{ id: 7, nama: null, negara: 'ID', skor: 10, level: 1 }])).toEqual([{ id: 7, name: null, country: 'ID', score: 10, level: 1 }]);
   expect(flagOf('ID')).toBe('🇮🇩');
 });
 

@@ -1,7 +1,8 @@
 /** Papan Skor online. Semua kegagalan jaringan dianggap biasa: game-nya tetap jalan tanpa ini. */
 export const BOARD_URL = 'https://bhljdicmvtrzlggkhsfo.supabase.co/functions/v1/papan-skor' as string;
 
-export interface Row { name: string; country: string | null; score: number; level: number }
+/** name null: disembunyikan karena dilaporkan. id null: baris contoh. */
+export interface Row { id: number | null; name: string | null; country: string | null; score: number; level: number }
 export type Sent = { ok: true; rank: number; best: number } | { ok: false; why: string };
 
 async function ask(body: Record<string, unknown> | null, query = ''): Promise<Record<string, unknown> | null> {
@@ -29,15 +30,17 @@ export async function sendScore(p: { ticket: string; player: string; name: strin
   return { ok: false, why: typeof d?.hasil === 'string' ? d.hasil : 'gagal' };
 }
 
+/** Melaporkan nama yang tidak pantas. */
+export const reportName = async (id: number): Promise<string> => String((await ask({ aksi: 'lapor', id }))?.hasil ?? 'gagal');
 export const eraseScores = async (player: string): Promise<boolean> => (await ask({ aksi: 'hapus', pemain: player }))?.hasil === 'ok';
 
 /** Isi papan. Tetap diperiksa di sini, tidak dipercaya mentah-mentah. null: tidak bisa dimuat. */
 export function parseRows(raw: unknown): Row[] | null {
   if (!Array.isArray(raw)) return null;
   return raw.slice(0, 50).flatMap((r: unknown) => {
-    const { nama, negara, skor, level } = (typeof r === 'object' && r !== null ? r : {}) as Record<string, unknown>;
-    if (typeof nama !== 'string' || !nama || !Number.isInteger(skor) || !Number.isInteger(level)) return [];
-    return [{ name: nama.slice(0, 40), country: typeof negara === 'string' && /^[A-Z]{2}$/.test(negara) ? negara : null, score: skor as number, level: level as number }];
+    const { id, nama, negara, skor, level } = (typeof r === 'object' && r !== null ? r : {}) as Record<string, unknown>;
+    if ((nama !== null && (typeof nama !== 'string' || !nama)) || !Number.isInteger(skor) || !Number.isInteger(level)) return [];
+    return [{ id: Number.isSafeInteger(id) ? (id as number) : null, name: nama === null ? null : (nama as string).slice(0, 60), country: typeof negara === 'string' && /^[A-Z]{2}$/.test(negara) ? negara : null, score: skor as number, level: level as number }];
   });
 }
 export const loadBoard = async (map: string, all: boolean): Promise<Row[] | null> =>

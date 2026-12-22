@@ -2,7 +2,7 @@
 import { MAPS } from '../maps';
 import type { Saved } from '../core/storage';
 import { countryOf } from '../core/zones';
-import { alias, eraseScores, flagOf, loadBoard, sendScore, type Row } from '../online';
+import { alias, eraseScores, flagOf, loadBoard, reportName, sendScore, type Row } from '../online';
 
 export interface Result { map: string; score: number; level: number; ticket: Promise<string | null> }
 export interface BoardHooks { saved: Saved; save: () => void; test: boolean }
@@ -18,7 +18,7 @@ const places = new Intl.DisplayNames(['id'], { type: 'region', fallback: 'code' 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
 const WHY: Readonly<Record<string, string>> = {
-  nama: 'Nama itu nggak bisa dipasang. Pakai 2 sampai 20 huruf atau angka, dan yang sopan.',
+  nama: 'Nama itu nggak bisa dipasang. Pakai 2 sampai 30 huruf atau angka, dan yang sopan.',
   tiket: 'Permainan ini terlalu lama buat dikirim. Main lagi, ya.',
   sudah: 'Skor permainan ini sudah terkirim.',
   pelan: 'Hari ini sudah terlalu banyak kiriman dari jaringanmu. Coba lagi besok.',
@@ -29,9 +29,9 @@ const LATER = 'Belum bisa terhubung. Cek koneksimu, lalu coba lagi.';
 
 /** Isi contoh untuk versi uji, karena halaman uji tidak bisa terhubung ke server. */
 const SAMPLE: readonly Row[] = [
-  { name: 'Emak Matic', country: 'ID', score: 184_300, level: 14 }, { name: 'Peci Terbang 21', country: 'MY', score: 151_250, level: 12 },
-  { name: 'Kerupuk Basah 77', country: null, score: 98_400, level: 10 }, { name: 'Tokek', country: 'NL', score: 61_900, level: 7 },
-  { name: 'Helm Miring 45', country: 'ID', score: 42_150, level: 6 }, { name: 'Bakwan', country: 'JP', score: 20_700, level: 4 },
+  { id: null, name: 'Emak Matic', country: 'ID', score: 184_300, level: 14 }, { id: null, name: 'Peci Terbang 21', country: 'MY', score: 151_250, level: 12 },
+  { id: null, name: 'Kerupuk Basah 77', country: null, score: 98_400, level: 10 }, { id: null, name: null, country: 'NL', score: 61_900, level: 7 },
+  { id: null, name: 'Helm Miring 45', country: 'ID', score: 42_150, level: 6 }, { id: null, name: 'Bakwan Jagung Buatan Ibu Kantin', country: 'JP', score: 20_700, level: 4 },
 ];
 
 let map = MAPS[0]!.id;
@@ -53,12 +53,55 @@ function flagIcon(country: string | null): HTMLElement {
   return flag;
 }
 
+/** Yang sudah dilaporkan dari perangkat ini, selama game terbuka. */
+const reported = new Set<number>();
+/** Tombol lapor, ditekan dua kali supaya tidak kepencet. */
+function reportButton(id: number, name: string): HTMLButtonElement {
+  const b = Object.assign(make('button', '!', 'report'), { type: 'button', title: 'Laporkan nama ini' });
+  b.setAttribute('aria-label', `Laporkan nama ${name}`);
+  const done = (text: string): void => {
+    b.textContent = text;
+    b.disabled = true;
+  };
+  if (reported.has(id)) done('✓');
+  b.addEventListener('click', () => {
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure');
+      b.textContent = 'Lapor?';
+      window.setTimeout(() => {
+        if (b.disabled || !b.classList.contains('sure')) return;
+        b.classList.remove('sure');
+        b.textContent = '!';
+      }, 4000);
+      return;
+    }
+    b.classList.remove('sure');
+    done('…');
+    void reportName(id).then((out) => {
+      const say = $('board-said');
+      if (out === 'ok') {
+        reported.add(id);
+        done('✓');
+        say.textContent = 'Makasih, laporanmu sudah masuk.';
+        return;
+      }
+      b.disabled = false;
+      b.textContent = '!';
+      say.textContent = out === 'pelan' ? 'Laporanmu hari ini sudah banyak. Lanjut besok, ya.' : LATER;
+    });
+  });
+  return b;
+}
+
 function rowOf(r: Row, i: number): HTMLLIElement {
-  const li = make('li', '', i < 3 ? `top top${i + 1}` : '');
-  if (mine?.map === map && mine.score === r.score && mine.name === r.name) li.classList.add('me');
+  const own = mine?.map === map && mine.score === r.score && mine.name === r.name;
+  const li = make('li', '', [i < 3 && `top${i + 1}`, own && 'me'].filter(Boolean).join(' '));
   const who = make('div');
-  who.append(make('b', r.name), make('span', `Level ${r.level}`));
+  const name = make('b', r.name ?? 'Disembunyikan', r.name ? '' : 'masked');
+  if (r.name) name.title = r.name;
+  who.append(name, make('span', `Level ${r.level}`));
   li.append(make('em', String(i + 1)), flagIcon(r.country), who, make('strong', num.format(r.score)));
+  li.append(r.id && r.name && !own ? reportButton(r.id, r.name) : make('i', '', 'report'));
   return li;
 }
 
@@ -69,11 +112,12 @@ async function fill(test: boolean): Promise<void> {
   const list = $('board-list');
   const note = $('board-note');
   list.replaceChildren();
+  $('board-said').textContent = '';
   note.textContent = 'Lagi ngintip papan…';
   const rows = await loadBoard(map, all);
   if (now !== turn) return;
   if (!rows && test) {
-    const own = mine?.map === map ? [{ name: mine.name, country: 'ID', score: mine.score, level: 1 }] : [];
+    const own = mine?.map === map ? [{ id: null, name: mine.name, country: 'ID', score: mine.score, level: 1 }] : [];
     note.textContent = 'Isi contoh (mode uji). Papan aslinya muncul di game yang sudah rilis.';
     list.append(...[...SAMPLE, ...own].sort((a, b) => b.score - a.score).map(rowOf));
     return;
@@ -97,17 +141,18 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
   const spare = saved.player.name || alias();
   const head = make('p', '', 'mine');
   head.append(make('span', `Skormu, level ${result.level}`), make('strong', num.format(result.score)));
-  const name = Object.assign(make('input', '', 'field'), { type: 'text', maxLength: 20, value: saved.player.name, placeholder: spare, autocomplete: 'off', spellcheck: false });
+  const name = Object.assign(make('input', '', 'field'), { type: 'text', maxLength: 30, value: saved.player.name, placeholder: spare, autocomplete: 'off', spellcheck: false });
   const label = make('label', 'Nama di papan (boleh kosong)', 'ask');
   label.append(name);
   const flag = Object.assign(make('input'), { type: 'checkbox', checked: saved.player.flag });
   const flagLabel = make('label', '', 'tick');
   flagLabel.append(flag, make('span', 'Pasang bendera negaraku'), flagIcon(here));
   flagLabel.hidden = !here;
+  const rule = make('p', 'Namamu bakal dilihat semua pemain. Nama yang kasar, menghina, atau menyebut orang lain bisa dihapus.', 'fine');
   const status = make('p', '', 'warn');
   status.setAttribute('role', 'status');
   const go = Object.assign(make('button', 'Pasang skorku!', 'go'), { type: 'submit' });
-  form.append(head, label, flagLabel, status, go);
+  form.append(head, label, flagLabel, rule, status, go);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const shown = name.value.trim().replace(/\s+/g, ' ') || spare;

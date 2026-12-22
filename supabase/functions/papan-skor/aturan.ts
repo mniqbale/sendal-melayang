@@ -1,6 +1,6 @@
 // Aturan Papan Skor. Tanpa isi khusus server, jadi ikut diuji bersama game (tests/board.test.ts).
 export const MAPS = ['perempatan', 'rel', 'pasar'] as const;
-export const NAME = { min: 2, max: 20 } as const;
+export const NAME = { min: 2, max: 30 } as const;
 const BOSS_EVERY = 5;
 
 /** Waktu tersingkat (detik) untuk sampai di level itu. Level bos bisa selesai cepat kalau bosnya tumbang. */
@@ -39,7 +39,7 @@ const LEET: Readonly<Record<string, string>> = { 0: 'o', 1: 'i', 3: 'e', 4: 'a',
 
 /** Nama yang boleh tampil, atau null. Cuma huruf, angka, spasi, garis bawah, dan strip: tidak bisa jadi link atau kode. */
 export function safeName(raw: unknown): string | null {
-  if (typeof raw !== 'string' || raw.length > 80) return null;
+  if (typeof raw !== 'string' || raw.length > 120) return null;
   const name = raw.normalize('NFKC').trim().replace(/ +/g, ' ');
   const size = [...name].length;
   if (size < NAME.min || size > NAME.max || !/^[\p{L}\p{N} _-]+$/u.test(name) || !/[\p{L}\p{N}]/u.test(name)) return null;
