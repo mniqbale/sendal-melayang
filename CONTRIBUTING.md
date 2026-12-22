@@ -2,6 +2,12 @@
 
 Semua bantuan diterima: kode, gambar, suara, ide pelanggar, terjemahan, atau laporan bug.
 
+## Cuma punya ide?
+
+Nggak perlu akun GitHub. Buka halaman **Kontribusi** di dalam game, tulis idenya, kirim. Kalau jadi masuk game, nama akunmu dipajang di Papan Jasa.
+
+Untuk yang mengirim pull request: tambahkan namamu sendiri di `src/contribute.ts`, di daftar `CONTRIBUTORS`.
+
 ## Langkahnya
 
 1. Fork repo ini dan buat branch baru.
@@ -28,7 +34,7 @@ Game ini menyindir **kelakuan di jalan**, bukan orangnya.
 - Aturan main masuk ke `src/core/` dan harus punya tes. `core/` tidak boleh mengimpor Phaser.
 - Angka umum masuk ke `src/core/config.ts`, angka per level ke `levels.ts` di folder map. Kalau mengubahnya, tes pemain tiruan harus tetap lolos.
 - Teks ditampilkan lewat `textContent`, jangan `innerHTML`.
-- Jangan menambah pelacak, iklan, atau permintaan ke server lain.
+- Jangan menambah pelacak, iklan, atau permintaan ke server lain. Satu-satunya pengecualian adalah kotak ide di halaman Kontribusi, dan itu pun baru jalan setelah pemain menekan tombol kirim.
 - Bahas dulu di issue sebelum menambah dependensi.
 - Gambar dan suara harus buatan sendiri atau berlisensi bebas untuk dipakai komersial. Sebutkan sumbernya di PR, dan baca dulu [lisensi asetnya](LICENSE-ASSETS.md).
 - Hormati `prefers-reduced-motion`: gerakan kamera, freeze, guncangan, dan putaran harus mati di mode itu.

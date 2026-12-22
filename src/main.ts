@@ -21,6 +21,8 @@ import * as violations from './violations';
 import { showStep, type CoachStep } from './ui/coach';
 import { ALL_IDS, announce, el, showBook, showBookCount, showGoal, showIntro, showMaps, showMuted, showResult, sharePaper, setEmakKind, showWallet, updateHud } from './ui/ui';
 import { showCreator, showGuide } from './ui/pages';
+import { showContribute } from './ui/contribute';
+import { PHOTOS } from './art/photos';
 import { clearNews, showShop, type ShopHooks } from './ui/shop';
 
 type State = 'menu' | 'playing' | 'paused' | 'intro' | 'egg' | 'result' | 'coach';
@@ -573,7 +575,9 @@ document.getElementById('retutor')!.addEventListener('click', (e) => {
   (e.currentTarget as HTMLButtonElement).textContent = 'Siap, tutorial muncul lagi di permainan berikutnya';
 });
 el.guideBtn.addEventListener('click', showGuide);
-el.creatorBtn.addEventListener('click', () => showCreator(TEST_MODE));
+el.creatorBtn.addEventListener('click', () => showCreator(TEST_MODE, showContribute));
+el.contributeBtn.addEventListener('click', showContribute);
+for (const img of document.querySelectorAll<HTMLImageElement>('img[data-icon]')) img.src = PHOTOS[img.dataset.icon!] ?? '';
 el.shopBtn.addEventListener('click', openShop);
 el.resultShop.addEventListener('click', openShop);
 el.shopClose.addEventListener('click', () => el.shop.close());

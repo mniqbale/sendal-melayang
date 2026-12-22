@@ -46,8 +46,6 @@ export function showGuide(): void {
 }
 
 const rupiah = (n: number): string => `Rp${new Intl.NumberFormat('id-ID').format(n)}`;
-const outside = (label: string, url: string, cls: string): HTMLAnchorElement =>
-  Object.assign(make('a', label, cls), { href: url, target: '_blank', rel: 'noopener noreferrer' });
 
 const encode = (text: string): ReturnType<typeof qrcode> => {
   const qr = qrcode(0, 'M');
@@ -192,14 +190,19 @@ function treatBox(source: string, sample: boolean): HTMLElement {
 }
 
 /** testMode: selama QRIS-nya belum diisi, yang tampil QR contoh. */
-export function showCreator(testMode: boolean): void {
+export function showCreator(testMode: boolean, contribute: () => void): void {
   prepareSave();
   const source = CREATOR.treat.qris || (testMode ? SAMPLE_QRIS : '');
   const head = make('section', '', 'story');
   head.append(PHOTOS.heroPortrait ? photo(PHOTOS.heroPortrait) : picture(heroArt(DEFAULT_LOOK).idle), make('h3', CREATOR.name), make('b', CREATOR.handle), make('p', CREATOR.bio));
   const join = make('section');
   const links = make('div', '', 'links');
-  if (CREATOR.join.url) links.append(outside(CREATOR.join.label, CREATOR.join.url, 'second'));
+  const go = Object.assign(make('button', CREATOR.join.label, 'second'), { type: 'button' });
+  go.addEventListener('click', () => {
+    (document.getElementById('creator') as HTMLDialogElement).close();
+    contribute();
+  });
+  links.append(go);
   join.append(make('h3', CREATOR.join.title), make('p', CREATOR.join.text), links);
   body('creator').replaceChildren(head, ...(source ? [treatBox(source, !CREATOR.treat.qris)] : []), join);
   open('creator');

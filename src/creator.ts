@@ -6,9 +6,7 @@ export const CREATOR = {
   join: {
     title: 'Ikut ngembangin, yuk!',
     text: 'Punya opini, saran, atau masukan? Ketemu anomali yang belum ada di sini? Cerita aja. Yang bisa ngoding, gambar, atau nulis dialog kocak juga boleh banget gabung.',
-    label: 'Kasih saran atau gabung di GitHub',
-    /** Isi dengan https://github.com/mniqbale/sendal-melayang setelah repo-nya ada. Kosong = tombolnya disembunyikan. */
-    url: '' as string,
+    label: 'Buka halaman Kontribusi',
   },
   treat: {
     title: 'Traktir pembuatnya',

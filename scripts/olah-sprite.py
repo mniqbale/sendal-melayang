@@ -107,6 +107,9 @@ for base in MOODS:
         SHEETS[f'{base}-{mood}.png'] = [n + mood.capitalize() for n in SHEETS[base + '.png']]
 SHEETS['v10-emosi.png'] = ['emoUrat', 'emoKeringat', 'emoKaget', 'emoAsap']
 WIDTH.update(emoUrat=60, emoKeringat=60, emoKaget=60, emoAsap=60)
+# Ikon tombol menu dan halaman Kontribusi.
+SHEETS['v10-ikon-menu.png'] = ['menuLapak', 'menuTugas', 'menuBuku', 'menuPetunjuk', 'menuPembuat', 'menuKontribusi', 'menuIde', 'menuKolab', 'menuPiala']
+WIDTH.update({n: 80 for n in SHEETS['v10-ikon-menu.png']})
 QUALITY = 76
 KEY = np.array([255, 0, 255], np.float32)
 # Aturan game: semua gambar menghadap kanan. Yang di lembar aslinya menghadap kiri dibalik di sini.
@@ -181,7 +184,7 @@ for sheet, names in SHEETS.items():
         # Hanya isi sel ini (lembar campuran: gambar penuh di sel lain ikut tersambung).
         clip = np.zeros_like(keep)
         clip[y0:y1, x0:x1] = 1
-        if not sheet.startswith('flow-soleh'):
+        if not sheet.startswith(('flow-soleh', 'v10-ikon-menu')):
             keep *= clip
         if sheet == 'v10-aneh-2.png':
             # Sisa garis pemisah sel: buang serpihan yang jauh lebih kecil dari tokohnya.

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AMOUNT, SAMPLE_QRIS, crc16, parseQris, qrisName, qrisNmid, validAmount, withAmount } from '../src/core/qris';
+import { CONTRIBUTE } from '../src/contribute';
 import { CREATOR } from '../src/creator';
 
 it('link dan QRIS di halaman Pembuat benar, kalau sudah diisi', () => {
-  const { url } = CREATOR.join;
-  if (url) expect(new URL(url).origin).toBe('https://github.com');
+  expect(new URL(CONTRIBUTE.repo).origin).toBe('https://github.com');
   if (CREATOR.treat.qris) expect(() => parseQris(CREATOR.treat.qris)).not.toThrow();
   for (const m of CREATOR.treat.menu) expect(validAmount(m.amount)).toBe(true);
 });

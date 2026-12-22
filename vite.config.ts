@@ -1,9 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
 
-/** Hanya kode milik game sendiri yang boleh jalan. Koneksi cuma ke situs sendiri, untuk memuat suara. */
+/** Hanya kode milik game sendiri yang boleh jalan. Koneksi cuma ke situs sendiri dan ke kotak ide (halaman Kontribusi). */
 const CSP = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
-  "img-src 'self' data: blob:", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "img-src 'self' data: blob:", "connect-src 'self' https://bhljdicmvtrzlggkhsfo.supabase.co", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'",
 ].join('; ');
 
 const csp = (): Plugin => ({
