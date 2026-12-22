@@ -683,4 +683,4 @@ button.report:not(.sure):not(:disabled) { background: radial-gradient(circle, tr
 .tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--blue); }
 @media (max-width: 480px) { #board-maps button { font-size: 15px; } #board-maps, #board-time { gap: 6px; } }
 /* HP miring: dua baris pilihan jadi satu, supaya daftarnya kelihatan lebih banyak. */
-@media (max-height: 560px) and (min-width: 640px) { #board-maps, #board-time { display: inline-flex; vertical-align: top; margin-top: 4px; } #board-maps { width: 56%; } #board-time { width: calc(44% - 20px); margin-left: 8px; } #board-list { margin-top: 6px; } }
+@media (max-height: 560px) and (min-width: 640px) { #board .page { display: grid; grid-template-columns: 1.3fr 1fr; column-gap: 10px; align-content: start; } #board .page > * { grid-column: 1 / -1; } #board .page > #board-maps { grid-column: 1; margin-top: 4px; } #board .page > #board-time { grid-column: 2; margin-top: 4px; } #board-list { margin-top: 6px; } }
