@@ -31,7 +31,7 @@ export const el = {
   mute: $('mute'), pause: $('pause'), paused: $<HTMLDialogElement>('paused'), result: $<HTMLDialogElement>('result'),
   intro: $<HTMLDialogElement>('intro'), next: $('next'), album: $<HTMLDialogElement>('album'), albumBtn: $('album-btn'), albumClose: $('album-close'), reveal: $('reveal'),
   share: $<HTMLButtonElement>('share'), resume: $('resume'), quit: $('quit'), again: $('again'), from: $<HTMLSelectElement>('from'),
-  guideBtn: $('guide-btn'), creatorBtn: $('creator-btn'), contributeBtn: $('contribute-btn'),
+  guideBtn: $('guide-btn'), creatorBtn: $('creator-btn'), contributeBtn: $('contribute-btn'), boardBtn: $('board-btn'), resultBoard: $<HTMLButtonElement>('result-board'),
   settingsBtn: $('settings-btn'), settings: $<HTMLDialogElement>('settings'), settingsClose: $('settings-close'), pauseSettings: $('pause-settings'),
   talk: $<HTMLInputElement>('talk'), muteAll: $<HTMLInputElement>('mute-all'), boot: $('boot'), agree: $<HTMLButtonElement>('agree'),
   tasksBtn: $('tasks-btn'), tasks: $<HTMLDialogElement>('tasks'), tasksClose: $('tasks-close'), relock: $('relock'),

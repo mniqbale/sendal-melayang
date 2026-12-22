@@ -28,6 +28,7 @@ Kontributor tetap memiliki karyanya. Dengan mengirim gambar, suara, atau dialog,
 
 ## Yang punya lisensinya sendiri
 
+- Gambar bendera di Papan Skor: Twemoji oleh Twitter dan kontributornya, CC BY 4.0, dalam font dari country-flag-emoji-polyfill (MIT).
 - Font Lilita One dan Nunito: SIL Open Font License.
 - Logo QRIS: milik pemegang mereknya, dipakai hanya untuk menandai pembayaran QRIS.
 

@@ -1,0 +1,55 @@
+/** Papan Skor online. Semua kegagalan jaringan dianggap biasa: game-nya tetap jalan tanpa ini. */
+export const BOARD_URL = 'https://bhljdicmvtrzlggkhsfo.supabase.co/functions/v1/papan-skor' as string;
+
+export interface Row { name: string; country: string | null; score: number; level: number }
+export type Sent = { ok: true; rank: number; best: number } | { ok: false; why: string };
+
+async function ask(body: Record<string, unknown> | null, query = ''): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(BOARD_URL + query, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(12_000),
+      ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    });
+    const d: unknown = await res.json();
+    return typeof d === 'object' && d !== null ? (d as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tiket diambil di awal permainan. Tanpa tiket, skornya tidak bisa masuk papan. */
+export async function takeTicket(map: string, from: number): Promise<string | null> {
+  const d = await ask({ aksi: 'mulai', map, dari: from });
+  return typeof d?.tiket === 'string' ? d.tiket : null;
+}
+
+export async function sendScore(p: { ticket: string; player: string; name: string; flag: boolean; score: number; level: number }): Promise<Sent> {
+  const d = await ask({ aksi: 'kirim', tiket: p.ticket, pemain: p.player, nama: p.name, bendera: p.flag, skor: p.score, level: p.level, versi: __VERSION__ });
+  if (d?.hasil === 'ok' && typeof d.peringkat === 'number' && typeof d.terbaik === 'number') return { ok: true, rank: d.peringkat, best: d.terbaik };
+  return { ok: false, why: typeof d?.hasil === 'string' ? d.hasil : 'gagal' };
+}
+
+export const eraseScores = async (player: string): Promise<boolean> => (await ask({ aksi: 'hapus', pemain: player }))?.hasil === 'ok';
+
+/** Isi papan. Tetap diperiksa di sini, tidak dipercaya mentah-mentah. null: tidak bisa dimuat. */
+export function parseRows(raw: unknown): Row[] | null {
+  if (!Array.isArray(raw)) return null;
+  return raw.slice(0, 50).flatMap((r: unknown) => {
+    const { nama, negara, skor, level } = (typeof r === 'object' && r !== null ? r : {}) as Record<string, unknown>;
+    if (typeof nama !== 'string' || !nama || !Number.isInteger(skor) || !Number.isInteger(level)) return [];
+    return [{ name: nama.slice(0, 40), country: typeof negara === 'string' && /^[A-Z]{2}$/.test(negara) ? negara : null, score: skor as number, level: level as number }];
+  });
+}
+export const loadBoard = async (map: string, all: boolean): Promise<Row[] | null> =>
+  parseRows((await ask(null, `?map=${encodeURIComponent(map)}&waktu=${all ? 'semua' : 'minggu'}`))?.baris);
+
+/** Dua huruf negara jadi emoji bendera (digambar oleh font Twemoji, karena Windows tidak punya). */
+export const flagOf = (c: string): string => String.fromCodePoint(...[...c].map((x) => 0x1f1e6 + x.charCodeAt(0) - 65));
+
+const FIRST = ['Sandal', 'Helm', 'Peci', 'Sarung', 'Cendol', 'Bubur', 'Knalpot', 'Kerupuk'];
+const LAST = ['Nyasar', 'Miring', 'Terbang', 'Basah', 'Goyang'];
+/** Nama samaran buat yang tidak mau mengisi nama. */
+export const alias = (rnd: () => number = Math.random): string => {
+  const pick = (list: readonly string[]): string => list[Math.floor(rnd() * list.length)]!;
+  return `${pick(FIRST)} ${pick(LAST)} ${10 + Math.floor(rnd() * 90)}`;
+};

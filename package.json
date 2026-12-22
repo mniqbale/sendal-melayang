@@ -1,6 +1,6 @@
 {
   "name": "sendal-melayang",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Game browser: tampol pelanggar lalu lintas pakai sandal jepit.",
   "private": true,
   "type": "module",
@@ -26,6 +26,7 @@
   "dependencies": {
     "@fontsource-variable/nunito": "5.3.1",
     "@fontsource/lilita-one": "5.3.1",
+    "country-flag-emoji-polyfill": "0.1.10",
     "phaser": "4.3.0",
     "qrcode-generator": "2.0.4"
   },

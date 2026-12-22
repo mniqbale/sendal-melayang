@@ -84,6 +84,7 @@
   <div class="purse">
     <span id="shop-coins" class="coin" aria-label="Koin">0</span>
     <span id="star-count" class="starry" aria-label="Bintang">0</span>
+    <button id="board-btn" class="round" type="button"><img data-icon="menuPiala" alt=""><b>Papan Skor</b></button>
     <button id="settings-btn" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg><b>Pengaturan</b></button>
   </div>
   <h1 class="brand"><img id="logo" alt="Sendal Melayang" hidden><span id="title">Sendal <br>Melayang</span></h1>
@@ -123,7 +124,7 @@
       <h2>Sebelum mulai</h2>
       <ul>
         <li><b>Cuma bercanda.</b> Semua tokoh, merek, dan plat nomor di sini karangan. Di jalan beneran, tetap tertib dan jangan main tangan.</li>
-        <li><b>Privasi.</b> Tidak ada akun, iklan, atau pelacak. Rekor, koin, dan pengaturan cuma disimpan di browser perangkatmu. Yang dikirim keluar cuma ide yang kamu tulis sendiri di halaman Kontribusi.</li>
+        <li><b>Privasi.</b> Tidak ada akun, iklan, atau pelacak. Rekor, koin, dan pengaturan cuma disimpan di browser perangkatmu. Yang dikirim keluar cuma ide dan skor yang kamu kirim sendiri. Saat mulai main, game juga mengambil tiket dari server Papan Skor, tanpa data dirimu.</li>
         <li><b>Suara dan cahaya.</b> Ada musik, teriakan, dan kilatan saat jurus. Semua bisa diatur di Pengaturan.</li>
       </ul>
       <button id="agree" class="go" type="button">Setuju, gas!</button>
@@ -157,6 +158,7 @@
   <img id="paper" alt="">
   <div class="after">
     <button id="again" class="go" type="button">Tampol lagi</button>
+    <button id="result-board" class="second" type="button">Pasang di Papan Skor</button>
     <button id="share" class="second" type="button">Bagikan koran</button>
     <p id="share-note" role="status"></p>
     <details><summary>Rincian permainan</summary><ul id="summary"></ul></details>
@@ -217,6 +219,20 @@
 <dialog id="contribute" class="cloth sheetlike" aria-labelledby="contribute-title">
   <h2 id="contribute-title">Kontribusi</h2>
   <div class="page" tabindex="0"></div>
+  <form method="dialog"><button class="plain">Tutup</button></form>
+</dialog>
+
+<dialog id="board" class="cloth sheetlike" aria-labelledby="board-title">
+  <h2 id="board-title">Papan Skor</h2>
+  <div class="page" tabindex="0">
+    <div id="board-entry"></div>
+    <div id="board-maps" role="tablist" aria-label="Pilih map"></div>
+    <div id="board-time" role="group" aria-label="Waktu"><button type="button" data-all="0">Minggu ini</button><button type="button" data-all="1">Sepanjang masa</button></div>
+    <p id="board-note" role="status"></p>
+    <ol id="board-list"></ol>
+    <p class="fine">Papan mingguan mulai lagi tiap Senin. Yang disimpan cuma nama, bendera, skor, level, dan kode acak perangkatmu.</p>
+    <button id="board-erase" class="plain" type="button" hidden>Hapus semua skorku</button>
+  </div>
   <form method="dialog"><button class="plain">Tutup</button></form>
 </dialog>
 

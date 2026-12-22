@@ -1,6 +1,8 @@
 @font-face { font-family: 'Lilita One'; src: url('@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Nunito'; src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
 
+@font-face { font-family: 'Bendera'; src: url('country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2') format('woff2'); unicode-range: U+1F1E6-1F1FF; font-display: swap; }
+
 /* Warna spanduk warung tenda: kain putih, huruf merah, biru, hijau. */
 :root { color-scheme: light; --ink: #2a2233; --cloth: #fffdf5; --red: #d92323; --blue: #1746a2; --green: #12833f; --yellow: #ffcf33; }
 * { box-sizing: border-box; }
@@ -287,7 +289,9 @@ body.playing #danger.on { opacity: 1; }
   background: linear-gradient(rgb(28 20 40 / .5), transparent 30%, rgb(28 20 40 / .25) 45%, rgb(28 20 40 / .92) 72%); }
 .purse { width: min(1080px, 100%); padding: 0 16px; display: flex; align-items: center; gap: 8px; }
 .purse > span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: rgb(28 20 40 / .78); font: 400 19px/1 'Lilita One', sans-serif; }
-.purse .round { margin-left: auto; color: var(--ink); }
+.purse .round { color: var(--ink); }
+#board-btn { margin-left: auto; padding: 4px; }
+#board-btn img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .starry::before { content: '★'; margin-right: 6px; color: var(--yellow); font-size: 21px; line-height: 1; }
 .brand { width: 100%; height: 100%; min-height: 84px; padding: 4px 0 10px; display: grid; place-items: center; grid-template-rows: minmax(0, 1fr); color: #fff; text-shadow: 4px 4px 0 var(--red), 7px 7px 0 var(--ink); }
 .has-logo > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -347,11 +351,12 @@ body.playing #danger.on { opacity: 1; }
 .foot button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Layar lebar: tombol pengaturan pakai tulisan. Di HP cukup ikonnya. */
-#settings-btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#settings-btn b, #board-btn b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 760px) and (min-height: 561px) {
-  #settings-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 16px 0 12px; border-radius: 23px; }
+  #settings-btn, #board-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 0 16px 0 12px; border-radius: 23px; }
   #settings-btn svg { width: 24px; height: 24px; }
-  #settings-btn b { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 'Lilita One', sans-serif; }
+  #board-btn img { width: 32px; height: 32px; }
+  #settings-btn b, #board-btn b { position: static; width: auto; height: auto; clip-path: none; font: 400 18px/1 'Lilita One', sans-serif; }
 }
 
 @media (max-width: 760px) {
@@ -636,3 +641,39 @@ textarea.field { resize: vertical; }
 .honours small { font-size: 13px; font-weight: 800; }
 .honours .next { border-style: dashed; background: none; }
 #contribute .second { min-height: 48px; }
+
+/* Papan Skor. */
+#board-maps, #board-time { display: flex; gap: 8px; margin-top: 10px; }
+#board-maps button, #board-time button { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 4px 6px; border: 3px solid var(--ink); border-radius: 12px; background: var(--cloth); font: 400 17px/1.05 'Lilita One', sans-serif; }
+#board-maps [aria-selected=true] { background: var(--yellow); box-shadow: inset 0 -5px 0 var(--red); }
+#board-time button { min-height: 44px; border-radius: 22px; font: 800 15px/1 Nunito, sans-serif; }
+#board-time [aria-pressed=true] { background: var(--blue); color: #fff; }
+#board-note { margin: 12px 0 0; font-weight: 800; text-align: center; }
+#board-note:empty { display: none; }
+#board-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+#board-list li { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; }
+#board-list .retry { border: 0; padding: 0; background: none; }
+#board-list em { flex: none; min-width: 28px; font: 400 21px/1 'Lilita One', sans-serif; text-align: center; }
+#board-list .top { min-height: 62px; }
+#board-list .top em { width: 38px; height: 38px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; }
+#board-list .top1 { background: #ffe58a; }
+#board-list .top1 em { background: #ffc21a; }
+#board-list .top2 em { background: #cfd6e2; }
+#board-list .top3 em { background: #e2a06a; }
+#board-list .me { outline: 4px solid var(--blue); outline-offset: -1px; }
+.flag { flex: none; width: 30px; font: normal 25px/1 Bendera, sans-serif; text-align: center; }
+#board-list div { flex: 1; min-width: 0; }
+#board-list b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; line-height: 1.25; }
+#board-list span { display: block; font-size: 13px; font-weight: 700; line-height: 1.2; }
+#board-list strong { font: 400 20px/1 'Lilita One', sans-serif; color: var(--red); font-variant-numeric: tabular-nums; }
+#board .page > .fine { margin: 12px 0 0; text-align: center; }
+.entry, .placed { padding: 14px; border: 3px solid var(--ink); border-radius: 14px; background: var(--yellow); }
+.placed { margin: 0; background: #dff3e4; font: 400 22px/1.2 'Lilita One', sans-serif; text-align: center; }
+.entry .mine { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; font-weight: 800; }
+.entry .mine strong { font: 400 32px/1 'Lilita One', sans-serif; color: var(--red); }
+.entry .ask { margin-top: 10px; }
+.entry .warn { color: #a81414; }
+.entry .go { margin-top: 12px; }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-weight: 800; cursor: pointer; }
+.tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--blue); }
+@media (max-width: 480px) { #board-maps button { font-size: 15px; } #board-maps, #board-time { gap: 6px; } }

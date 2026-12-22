@@ -46,6 +46,8 @@ export interface Saved {
   talk: boolean;
   /** Sudah menyetujui pemberitahuan di layar pembuka. */
   agreed: boolean;
+  /** Untuk Papan Skor. id: kode acak perangkat ini, baru dibuat saat pertama kali mengirim skor. */
+  player: { id: string; name: string; flag: boolean };
   /** Sudah ikut tutorial (atau sudah pernah main sebelum tutorial ada). */
   tutored: boolean;
 }
@@ -57,7 +59,7 @@ const entries = (x: unknown): [string, unknown][] => (typeof x === 'object' && x
 
 export function parseSaved(raw: string | null): Saved {
   const out: Saved = { best: {}, stars: {}, book: {}, eggs: [], coins: 0, gear: {}, wear: {}, skills: {}, snacks: [], daily: { day: '', at: [], got: [] }, claimed: [], dry: 0, combos: [], ultis: [], map: '', muted: false, flash: true,
-    volume: { music: 80, street: 80, anomaly: 100, sfx: 100 }, talk: true, agreed: false, tutored: false };
+    volume: { music: 80, street: 80, anomaly: 100, sfx: 100 }, talk: true, agreed: false, tutored: false, player: { id: '', name: '', flag: true } };
   if (!raw || raw.length > 20_000) return out;
   try {
     const d: unknown = JSON.parse(raw);
@@ -93,6 +95,10 @@ export function parseSaved(raw: string | null): Saved {
     for (const k of ['music', 'street', 'anomaly', 'sfx'] as const) if (typeof vol[k] === 'number') out.volume[k] = whole(vol[k], 100);
     out.talk = o.talk !== false;
     out.agreed = o.agreed === true;
+    const who = (typeof o.player === 'object' && o.player !== null ? o.player : {}) as Record<string, unknown>;
+    if (typeof who.id === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(who.id)) out.player.id = who.id;
+    if (typeof who.name === 'string') out.player.name = who.name.slice(0, 20);
+    out.player.flag = who.flag !== false;
     // Yang sudah pernah main sebelum tutorial ada tidak dipaksa ikut.
     out.tutored = o.tutored === true || Object.keys(out.best).length > 0;
   } catch {

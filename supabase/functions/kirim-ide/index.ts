@@ -22,6 +22,9 @@ const clean = (v: unknown, max: number, lines = false): string | null => {
   return [...t].length <= max ? t : null;
 };
 
+/** Tulisan yang diawali = + - bisa dianggap rumus kalau tabelnya diunduh lalu dibuka di Excel. */
+const noFormula = (t: string): string => t.replace(/^[=+\-\s]+/, '');
+
 const hex = (b: ArrayBuffer): string => [...new Uint8Array(b)].map((n) => n.toString(16).padStart(2, '0')).join('');
 /** Kode pengirim yang berganti tiap hari. Alamat aslinya tidak disimpan. */
 async function sender(req: Request, secret: string): Promise<string> {
@@ -56,14 +59,15 @@ Deno.serve(async (req) => {
   const akun = clean(data.akun, 60);
   const versi = clean(data.versi, 20);
   if (judul === null || kategori === null || cerita === null || akun === null || versi === null) return reply(400, 'tidak lengkap', origin);
-  if ([...judul].length < 3 || [...kategori].length < 2) return reply(400, 'tidak lengkap', origin);
+  const isi = { judul: noFormula(judul), kategori: noFormula(kategori), cerita: noFormula(cerita), akun: noFormula(akun).replace(/[()=|!<>"'`;]/g, '') };
+  if ([...isi.judul].length < 3 || [...isi.kategori].length < 2) return reply(400, 'tidak lengkap', origin);
 
   const secret = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   try {
     const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/terima_ide`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: secret, Authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ p_pengirim: await sender(req, secret), p_judul: judul, p_kategori: kategori, p_cerita: cerita, p_akun: akun, p_versi: versi }),
+      body: JSON.stringify({ p_pengirim: await sender(req, secret), p_judul: isi.judul, p_kategori: isi.kategori, p_cerita: isi.cerita, p_akun: isi.akun, p_versi: versi }),
     });
     if (!res.ok) throw new Error(`basis data ${res.status}`);
     const hasil = await res.json();

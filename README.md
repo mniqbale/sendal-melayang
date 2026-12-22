@@ -19,7 +19,7 @@ Kamu punya sandal jepit, tiga lokasi rawan, dan kota yang makin kacau.
 
 Keyboard: `1`–`4` tampol per lajur, `E` panggil emak-emak, `V` lihat keributan, `P` jeda.
 
-Halaman **Kontribusi** (Papan Jasa, kontak, dan alamat kotak ide) diisi lewat `src/contribute.ts`, dan servernya ada di [`supabase/`](docs/KOTAK-IDE.md). Halaman **Pembuat** diisi lewat `src/creator.ts`, dan halaman **Petunjuk** lewat `src/guide.ts`.
+**Papan Skor** dijelaskan di [docs/PAPAN-SKOR.md](docs/PAPAN-SKOR.md). Halaman **Kontribusi** (Papan Jasa, kontak, dan alamat kotak ide) diisi lewat `src/contribute.ts`, dan servernya ada di [`supabase/`](docs/KOTAK-IDE.md). Halaman **Pembuat** diisi lewat `src/creator.ts`, dan halaman **Petunjuk** lewat `src/guide.ts`.
 
 ## Menjalankan di komputer sendiri
 

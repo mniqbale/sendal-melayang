@@ -22,6 +22,8 @@ import { showStep, type CoachStep } from './ui/coach';
 import { ALL_IDS, announce, el, showBook, showBookCount, showGoal, showIntro, showMaps, showMuted, showResult, sharePaper, setEmakKind, showWallet, updateHud } from './ui/ui';
 import { showCreator, showGuide } from './ui/pages';
 import { showContribute } from './ui/contribute';
+import { showBoard, type Result } from './ui/board';
+import { takeTicket } from './online';
 import { PHOTOS } from './art/photos';
 import { clearNews, showShop, type ShopHooks } from './ui/shop';
 
@@ -45,6 +47,9 @@ let counted = emptyTally();
 let found = 0;
 /** Mulai dari level tengah di mode uji: rekornya tidak dihitung. */
 let skipped = false;
+/** Tiket Papan Skor untuk permainan ini, dan hasil terakhir yang bisa dikirim. */
+let ticket: Promise<string | null> = Promise.resolve(null);
+let lastResult: Result | undefined;
 let eggWidth = 0;
 let resizeAfterEgg = false;
 
@@ -88,6 +93,8 @@ const scene = new PlayScene(
       bank(s.run);
       refreshMenu();
       sound.music('quiet');
+      lastResult = skipped || s.run.score <= 0 ? undefined : { map: map.id, score: s.run.score, level: s.level.number, ticket };
+      el.resultBoard.hidden = !lastResult;
       showResult(s, record, found, map.name);
     },
     met: (id) => {
@@ -205,6 +212,8 @@ function startPlay(): void {
   const from = Number(el.from.value) || 1;
   // Lompat ke level yang belum terbuka cuma bisa di mode uji.
   skipped = from > 1 && from > (saved.best[map.id]?.level ?? 0);
+  // Mode uji punya tombol curang, jadi skornya tidak pernah dikirim.
+  ticket = skipped || TEST_MODE ? Promise.resolve(null) : takeTicket(map.id, from);
   if (from > 1) introduce(map.level(from));
   else if (!packed.length) announce(`Misi: ${map.level(1).missions[0]!.text}`);
   if (graduate) {
@@ -576,6 +585,9 @@ document.getElementById('retutor')!.addEventListener('click', (e) => {
 });
 el.guideBtn.addEventListener('click', showGuide);
 el.creatorBtn.addEventListener('click', () => showCreator(TEST_MODE, showContribute));
+const boardHooks = { saved, save: () => storage.save(saved), test: TEST_MODE };
+el.boardBtn.addEventListener('click', () => showBoard(boardHooks, map.id));
+el.resultBoard.addEventListener('click', () => showBoard(boardHooks, map.id, lastResult, () => { lastResult = undefined; el.resultBoard.hidden = true; }));
 el.contributeBtn.addEventListener('click', showContribute);
 for (const img of document.querySelectorAll<HTMLImageElement>('img[data-icon]')) img.src = PHOTOS[img.dataset.icon!] ?? '';
 el.shopBtn.addEventListener('click', openShop);

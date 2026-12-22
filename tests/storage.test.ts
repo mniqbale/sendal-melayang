@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { parseSaved } from '../src/core/storage';
 
 const kosong = { best: {}, stars: {}, book: {}, eggs: [], coins: 0, gear: {}, wear: {}, skills: {}, snacks: [], daily: { day: '', at: [], got: [] }, claimed: [], dry: 0, combos: [], ultis: [], map: '', muted: false, flash: true,
-  volume: { music: 80, street: 80, anomaly: 100, sfx: 100 }, talk: true, agreed: false, tutored: false };
+  volume: { music: 80, street: 80, anomaly: 100, sfx: 100 }, talk: true, agreed: false, tutored: false, player: { id: '', name: '', flag: true } };
 
 it('data tersimpan yang rusak atau dioprek dianggap kosong', () => {
   for (const raw of [null, '', '{', 'null', '[]', '"x"', '{"bestLevel":1e99}', '{"eggs":"x"}', '{"eggs":[1,null,"<b>"]}', '{"book":[1]}', '{"book":{"<img>":3}}', '{"map":"../x"}', '{"coins":-5,"wear":{"sandal":"<b>"}}', '{"coins":1e99}', 'x'.repeat(20_001)]) {
