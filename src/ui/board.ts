@@ -1,6 +1,7 @@
 /** Papan Skor: kirim skor barusan, dan peringkat tiap map. */
 import { MAPS } from '../maps';
 import type { Saved } from '../core/storage';
+import { countryOf } from '../core/zones';
 import { alias, eraseScores, flagOf, loadBoard, sendScore, type Row } from '../online';
 
 export interface Result { map: string; score: number; level: number; ticket: Promise<string | null> }
@@ -39,20 +40,25 @@ let turn = 0;
 /** Baris milik pemain ini di papan yang sedang dibuka, sesudah mengirim. */
 let mine: { map: string; name: string; score: number } | null = null;
 
+/** Negara dari zona waktu perangkat. */
+const here = countryOf(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
+function flagIcon(country: string | null): HTMLElement {
+  const flag = make('i', country ? flagOf(country) : '', 'flag');
+  if (!country) return flag;
+  let place = country;
+  try { place = places.of(country) ?? place; } catch { /* kode yang tidak dikenal tetap tampil apa adanya */ }
+  flag.title = place;
+  flag.setAttribute('role', 'img');
+  flag.setAttribute('aria-label', place);
+  return flag;
+}
+
 function rowOf(r: Row, i: number): HTMLLIElement {
   const li = make('li', '', i < 3 ? `top top${i + 1}` : '');
   if (mine?.map === map && mine.score === r.score && mine.name === r.name) li.classList.add('me');
-  const flag = make('i', r.country ? flagOf(r.country) : '', 'flag');
-  if (r.country) {
-    let place = r.country;
-    try { place = places.of(r.country) ?? place; } catch { /* kode yang tidak dikenal tetap tampil apa adanya */ }
-    flag.title = place;
-    flag.setAttribute('role', 'img');
-    flag.setAttribute('aria-label', place);
-  }
   const who = make('div');
   who.append(make('b', r.name), make('span', `Level ${r.level}`));
-  li.append(make('em', String(i + 1)), flag, who, make('strong', num.format(r.score)));
+  li.append(make('em', String(i + 1)), flagIcon(r.country), who, make('strong', num.format(r.score)));
   return li;
 }
 
@@ -96,7 +102,8 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
   label.append(name);
   const flag = Object.assign(make('input'), { type: 'checkbox', checked: saved.player.flag });
   const flagLabel = make('label', '', 'tick');
-  flagLabel.append(flag, make('span', 'Pasang bendera negaraku'));
+  flagLabel.append(flag, make('span', 'Pasang bendera negaraku'), flagIcon(here));
+  flagLabel.hidden = !here;
   const status = make('p', '', 'warn');
   status.setAttribute('role', 'status');
   const go = Object.assign(make('button', 'Pasang skorku!', 'go'), { type: 'submit' });
@@ -111,7 +118,7 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
       const ticket = await result.ticket;
       saved.player.flag = flag.checked;
       saved.player.id ||= crypto.randomUUID();
-      const out = ticket ? await sendScore({ ticket, player: saved.player.id, name: shown, flag: flag.checked, score: result.score, level: result.level })
+      const out = ticket ? await sendScore({ ticket, player: saved.player.id, name: shown, country: flag.checked ? here : null, score: result.score, level: result.level })
         : h.test ? { ok: true as const, rank: 0, best: result.score }
           : { ok: false as const, why: 'tanpa tiket' };
       go.disabled = false;

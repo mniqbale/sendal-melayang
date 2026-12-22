@@ -16,7 +16,7 @@ Buka proyek Supabase `sendal-melayang`, lalu **Table Editor > skor**. Untuk meny
 
 ## Yang disimpan
 
-Nama, dua huruf negara (kalau pemain mau), skor, level, dan kode acak perangkat yang disamarkan. Alamat IP tidak disimpan, cuma kode harian untuk membatasi kiriman. Pemain bisa menghapus skornya sendiri dari halaman Papan Skor.
+Nama, dua huruf negara dari zona waktu perangkat (kalau pemain mau), skor, level, dan kode acak perangkat yang disamarkan. Alamat IP tidak disimpan, cuma kode harian untuk membatasi kiriman. Pemain bisa menghapus skornya sendiri dari halaman Papan Skor.
 
 ## Yang tidak bisa dicegah
 

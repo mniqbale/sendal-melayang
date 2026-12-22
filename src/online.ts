@@ -23,8 +23,8 @@ export async function takeTicket(map: string, from: number): Promise<string | nu
   return typeof d?.tiket === 'string' ? d.tiket : null;
 }
 
-export async function sendScore(p: { ticket: string; player: string; name: string; flag: boolean; score: number; level: number }): Promise<Sent> {
-  const d = await ask({ aksi: 'kirim', tiket: p.ticket, pemain: p.player, nama: p.name, bendera: p.flag, skor: p.score, level: p.level, versi: __VERSION__ });
+export async function sendScore(p: { ticket: string; player: string; name: string; country: string | null; score: number; level: number }): Promise<Sent> {
+  const d = await ask({ aksi: 'kirim', tiket: p.ticket, pemain: p.player, nama: p.name, negara: p.country, skor: p.score, level: p.level, versi: __VERSION__ });
   if (d?.hasil === 'ok' && typeof d.peringkat === 'number' && typeof d.terbaik === 'number') return { ok: true, rank: d.peringkat, best: d.terbaik };
   return { ok: false, why: typeof d?.hasil === 'string' ? d.hasil : 'gagal' };
 }

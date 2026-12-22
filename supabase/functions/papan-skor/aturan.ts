@@ -24,6 +24,12 @@ export function plausible(p: { from: number; level: number; score: number; secon
     && score <= maxScore(from, level) && seconds >= minSeconds(from, level);
 }
 
+/** Kode negara yang dikenal, dua huruf berurutan. */
+const COUNTRIES = 'ADAEAFAGAIALAMAOAQARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTBWBYBZCACCCDCFCGCHCICKCLCMCNCOCRCUCVCWCXCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFKFMFOFRGAGBGDGEGFGGGHGIGLGMGNGPGQGRGSGTGUGWGYHKHNHRHTHUIDIEILIMINIOIQIRISITJEJMJOJPKEKGKHKIKMKNKPKRKWKYKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMFMGMHMKMLMMMNMOMPMQMRMSMTMUMVMWMXMYMZNANCNENFNGNINLNONPNRNUNZOMPAPEPFPGPHPKPLPMPNPRPSPTPWPYQARERORSRURWSASBSCSDSESGSHSISJSKSLSMSNSOSRSSSTSVSXSYSZTCTDTFTGTHTJTKTLTMTNTOTRTTTVTWTZUAUGUMUSUYUZVAVCVEVGVIVNVUWFWSYEYTZAZMZW';
+/** Negara dari zona waktu perangkat pemain. Cuma untuk hiasan bendera, jadi tidak dianggap bukti apa pun. */
+export const safeCountry = (c: unknown): string | null =>
+  typeof c === 'string' && /^[A-Z]{2}$/.test(c) && COUNTRIES.match(/../g)!.includes(c) ? c : null;
+
 /** Yang ditolak di bagian mana pun dari nama. */
 const ANYWHERE = ['kontol', 'memek', 'ngentot', 'entot', 'jembut', 'ngewe', 'colmek', 'bokep', 'lonte', 'pelacur', 'bangsat', 'fuck', 'bitch', 'nigger', 'nigga', 'faggot', 'vagina', 'porn', 'hitler',
   'gacor', 'maxwin', 'togel', 'slot88', 'judol', 'pinjol', 'mniqbale', 'moderator'];

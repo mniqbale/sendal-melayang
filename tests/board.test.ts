@@ -2,10 +2,11 @@ import { expect, it } from 'vitest';
 import server from '../supabase/functions/papan-skor/index.ts?raw';
 import vite from '../vite.config.ts?raw';
 import client from '../src/online.ts?raw';
-import { maxScore, minSeconds, MAPS as BOARD_MAPS, NAME, plausible, safeName, validStart } from '../supabase/functions/papan-skor/aturan';
+import { maxScore, minSeconds, MAPS as BOARD_MAPS, NAME, plausible, safeCountry, safeName, validStart } from '../supabase/functions/papan-skor/aturan';
 import { MAPS } from '../src/maps';
 import { COMBOS, ITEMS } from '../src/gear';
 import { alias, BOARD_URL, flagOf, parseRows } from '../src/online';
+import { countryOf } from '../src/core/zones';
 import { play } from './player';
 
 it('semua map punya papan, dan titik mulainya dikenal server', () => {
@@ -53,6 +54,15 @@ it('nama samaran selalu lolos saringan', () => {
     expect(safeName(n), n).toBe(n);
     expect(n.length).toBeLessThanOrEqual(NAME.max);
   }
+});
+
+it('negara dibaca dari zona waktu, termasuk nama lamanya', () => {
+  for (const [zone, code] of [['Asia/Jakarta', 'ID'], ['Asia/Makassar', 'ID'], ['Asia/Jayapura', 'ID'], ['Asia/Calcutta', 'IN'], ['Asia/Saigon', 'VN'], ['Europe/Kiev', 'UA'], ['America/Argentina/Buenos_Aires', 'AR'], ['Asia/Kuala_Lumpur', 'MY']] as const) {
+    expect(countryOf(zone), zone).toBe(code);
+    expect(safeCountry(code)).toBe(code);
+  }
+  for (const zone of ['UTC', '', 'Etc/GMT+7', 'constructor/x', 'Asia/']) expect(countryOf(zone), zone).toBeNull();
+  for (const c of ['ZZ', 'id', '<b>', 5, null, 'DI']) expect(safeCountry(c)).toBeNull();
 });
 
 it('isi papan dari server tidak dipercaya mentah-mentah', () => {

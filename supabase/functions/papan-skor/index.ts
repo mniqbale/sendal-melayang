@@ -1,6 +1,6 @@
 // Papan Skor: memberi tiket di awal permainan, menerima skor, dan menampilkan peringkat.
 // Kunci rahasianya cuma ada di server ini, tidak pernah dikirim ke game.
-import { MAPS, plausible, safeName, validStart } from './aturan.ts';
+import { MAPS, plausible, safeCountry, safeName, validStart } from './aturan.ts';
 
 const ORIGINS = [/^https:\/\/mniqbale\.github\.io$/, /^https:\/\/([a-z0-9-]+\.)?itch\.(io|zone)$/, /^http:\/\/localhost:\d+$/];
 const MAX_BYTES = 2048;
@@ -47,12 +47,6 @@ async function readTicket(raw: unknown): Promise<{ map: string; from: number; se
   const age = Date.now() - Number(at);
   return age >= 0 && age <= TICKET_MS ? { map: map!, from: Number(from), seconds: age / 1000, id: id! } : null;
 }
-
-/** Dua huruf negara dari jaringan yang dipakai, atau null kalau tidak diketahui. */
-const country = (req: Request): string | null => {
-  const c = (req.headers.get('cf-ipcountry') ?? '').toUpperCase();
-  return /^[A-Z]{2}$/.test(c) && c !== 'XX' ? c : null;
-};
 
 const shelf = new Map<string, { at: number; rows: unknown }>();
 async function board(map: string, all: boolean): Promise<unknown> {
@@ -110,7 +104,7 @@ Deno.serve(async (req) => {
     const out = await rpc<{ hasil: string }>('terima_skor', {
       p_pengirim: (await code('pengirim', `${new Date().toISOString().slice(0, 10)}|${ip}`)).slice(0, 32),
       p_tiket: ticket.id, p_pemain: player, p_map: ticket.map, p_skor: score, p_level: level, p_nama: name,
-      p_negara: data.bendera === true ? country(req) : null,
+      p_negara: safeCountry(data.negara),
       p_versi: typeof data.versi === 'string' && /^[\w.-]{1,20}$/.test(data.versi) ? data.versi : '',
     });
     if (out.hasil === 'ok') shelf.clear();
