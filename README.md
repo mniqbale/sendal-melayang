@@ -3,6 +3,8 @@
 Game browser buat semua orang yang pernah kena abu rokok dari motor depan.
 Kamu punya sandal jepit, tiga lokasi rawan, dan kota yang makin kacau.
 
+**[Main sekarang](https://mniqbale.github.io/sendal-melayang/)**, gratis dan tanpa pasang aplikasi.
+
 *A browser arcade game about slapping Indonesian traffic violators with a flip-flop. Issues and pull requests in English are welcome.*
 
 ## Cara main
