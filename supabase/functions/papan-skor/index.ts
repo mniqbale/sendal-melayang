@@ -96,6 +96,10 @@ Deno.serve(async (req) => {
     if (typeof data.pemain !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(data.pemain)) return reply(400, { hasil: 'tidak lengkap' }, origin);
     const player = (await code('pemain', data.pemain)).slice(0, 40);
 
+    if (data.aksi === 'posisi') {
+      if (!(MAPS as readonly unknown[]).includes(data.map)) return reply(400, { hasil: 'tidak lengkap' }, origin);
+      return reply(200, { hasil: 'ok', saya: await rpc('posisi_saya', { p_pemain: player, p_map: data.map, p_semua: data.waktu === 'semua' }) }, origin);
+    }
     if (data.aksi === 'hapus') {
       await rpc('hapus_skor', { p_pemain: player });
       shelf.clear();

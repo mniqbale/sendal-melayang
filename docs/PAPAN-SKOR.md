@@ -1,6 +1,6 @@
 # Papan Skor
 
-Peringkat tiap map, mingguan (mulai lagi tiap Senin, waktu Jakarta) dan sepanjang masa. Tanpa akun.
+Sepuluh besar tiap map, ditambah posisi pemain sendiri di bawahnya. Skor langsung tampil begitu dikirim. Ada papan mingguan (mulai lagi tiap Senin, waktu Jakarta) dan papan sepanjang masa. Tanpa akun.
 
 ## Cara kerjanya
 
@@ -12,7 +12,7 @@ Batas wajarnya ada di `supabase/functions/papan-skor/aturan.ts`. File itu ikut d
 
 ## Nama yang tidak pantas
 
-Nama diisi pemain sendiri, dan itu ditulis jelas di halamannya. Lapisannya:
+Nama diisi pemain sendiri, dan itu ditulis jelas di layar pembuka. Lapisannya:
 
 1. Server menolak kata kasar, promosi judi, link, dan nama yang menyamar jadi pengurus. Daftarnya di `aturan.ts`.
 2. Tiap baris punya tombol lapor. Kalau ada 3 pelapor berbeda, namanya jadi "Disembunyikan". Skornya tetap tampil, supaya tombol ini tidak bisa dipakai menjatuhkan saingan.

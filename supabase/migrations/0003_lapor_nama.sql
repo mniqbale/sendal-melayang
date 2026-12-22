@@ -1,4 +1,4 @@
--- Nama sampai 30 huruf, dan pemain bisa melaporkan nama yang tidak pantas.
+-- Papan 10 besar dengan posisi pemain sendiri, nama sampai 30 huruf, dan pemain bisa melaporkan nama yang tidak pantas.
 alter table public.skor drop constraint skor_nama_check;
 alter table public.skor add constraint skor_nama_check check (char_length(nama) between 2 and 30);
 alter table public.skor add column laporan smallint not null default 0, add column nama_aman boolean not null default false;
@@ -24,7 +24,21 @@ returns table (id bigint, nama text, negara text, skor integer, level smallint) 
     from public.skor s
     where s.map = p_map and s.tampil and (p_semua or s.minggu = public.minggu_ini())
     order by s.pemain, s.skor desc, s.dibuat
-  ) t order by t.skor desc, t.dibuat limit 50
+  ) t order by t.skor desc, t.dibuat, t.id limit 10
+$$;
+
+-- Posisi satu pemain di antara semua pemain di papan yang sama. null kalau dia belum pernah memasang skor.
+create function public.posisi_saya(p_pemain text, p_map text, p_semua boolean) returns jsonb language sql stable security invoker set search_path = '' as $$
+  with terbaik as (
+    select distinct on (s.pemain) s.id, s.pemain, s.nama, s.negara, s.skor, s.level, s.dibuat
+    from public.skor s
+    where s.map = p_map and s.tampil and (p_semua or s.minggu = public.minggu_ini())
+    order by s.pemain, s.skor desc, s.dibuat
+  ), urut as (
+    select t.*, row_number() over (order by t.skor desc, t.dibuat, t.id) as posisi, count(*) over () as jumlah from terbaik t
+  )
+  select jsonb_build_object('id', u.id, 'nama', u.nama, 'negara', u.negara, 'skor', u.skor, 'level', u.level, 'posisi', u.posisi, 'jumlah', u.jumlah)
+  from urut u where u.pemain = p_pemain
 $$;
 
 create function public.lapor_nama(p_pelapor text, p_id bigint) returns text language plpgsql security invoker set search_path = '' as $$
@@ -50,5 +64,5 @@ begin
 end $$;
 create trigger jaga_nama before insert or update of nama on public.skor for each row execute function public.jaga_nama();
 
-revoke all on function public.ambil_papan_v2(text, boolean), public.lapor_nama(text, bigint), public.jaga_nama() from public, anon, authenticated;
-grant execute on function public.ambil_papan_v2(text, boolean), public.lapor_nama(text, bigint), public.jaga_nama() to service_role;
+revoke all on function public.ambil_papan_v2(text, boolean), public.posisi_saya(text, text, boolean), public.lapor_nama(text, bigint), public.jaga_nama() from public, anon, authenticated;
+grant execute on function public.ambil_papan_v2(text, boolean), public.posisi_saya(text, text, boolean), public.lapor_nama(text, bigint), public.jaga_nama() to service_role;

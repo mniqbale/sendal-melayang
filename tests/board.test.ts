@@ -5,7 +5,7 @@ import client from '../src/online.ts?raw';
 import { maxScore, minSeconds, MAPS as BOARD_MAPS, NAME, plausible, safeCountry, safeName, validStart } from '../supabase/functions/papan-skor/aturan';
 import { MAPS } from '../src/maps';
 import { COMBOS, ITEMS } from '../src/gear';
-import { alias, BOARD_URL, flagOf, parseRows } from '../src/online';
+import { alias, BOARD_URL, flagOf, parseRows, parseSpot, rankText } from '../src/online';
 import { countryOf } from '../src/core/zones';
 import { play } from './player';
 
@@ -71,6 +71,12 @@ it('isi papan dari server tidak dipercaya mentah-mentah', () => {
     .toEqual([{ id: null, name: 'Budi', country: 'ID', score: 10, level: 1 }, { id: null, name: 'A', country: null, score: 1, level: 1 }]);
   expect(parseRows([{ id: 7, nama: null, negara: 'ID', skor: 10, level: 1 }])).toEqual([{ id: 7, name: null, country: 'ID', score: 10, level: 1 }]);
   expect(flagOf('ID')).toBe('🇮🇩');
+});
+
+it('posisi persis sampai 100, lalu kira-kira', () => {
+  expect([1, 100, 101, 137, 237, 999, 1000, 1249, 12345].map(rankText)).toEqual(['Posisi 1', 'Posisi 100', 'Sekitar posisi 100', 'Sekitar posisi 150', 'Sekitar posisi 250', 'Sekitar posisi 1.000', 'Sekitar posisi 1.000', 'Sekitar posisi 1.200', 'Sekitar posisi 12.300']);
+  expect(parseSpot(null)).toBeNull();
+  expect(parseSpot({ id: 3, nama: 'Budi', negara: 'ID', skor: 10, level: 1, posisi: 4, jumlah: 9 })).toEqual({ row: { id: 3, name: 'Budi', country: 'ID', score: 10, level: 1 }, rank: 4, of: 9 });
 });
 
 it('tidak ada kunci rahasia di game, dan alamatnya diizinkan', () => {

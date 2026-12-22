@@ -2,7 +2,7 @@
 import { MAPS } from '../maps';
 import type { Saved } from '../core/storage';
 import { countryOf } from '../core/zones';
-import { alias, eraseScores, flagOf, loadBoard, reportName, sendScore, type Row } from '../online';
+import { alias, eraseScores, flagOf, loadBoard, loadSpot, rankText, reportName, sendScore, type Row, type Spot } from '../online';
 
 export interface Result { map: string; score: number; level: number; ticket: Promise<string | null> }
 export interface BoardHooks { saved: Saved; save: () => void; test: boolean }
@@ -31,14 +31,17 @@ const LATER = 'Belum bisa terhubung. Cek koneksimu, lalu coba lagi.';
 const SAMPLE: readonly Row[] = [
   { id: null, name: 'Emak Matic', country: 'ID', score: 184_300, level: 14 }, { id: null, name: 'Peci Terbang 21', country: 'MY', score: 151_250, level: 12 },
   { id: null, name: 'Kerupuk Basah 77', country: null, score: 98_400, level: 10 }, { id: null, name: null, country: 'NL', score: 61_900, level: 7 },
-  { id: null, name: 'Helm Miring 45', country: 'ID', score: 42_150, level: 6 }, { id: null, name: 'Bakwan Jagung Buatan Ibu Kantin', country: 'JP', score: 20_700, level: 4 },
+  { id: null, name: 'Helm Miring 45', country: 'ID', score: 42_150, level: 6 }, { id: null, name: 'Bakwan Jagung Buatan Ibu Kantin', country: 'JP', score: 40_700, level: 6 },
+  { id: null, name: 'Sarung Goyang 30', country: 'ID', score: 38_900, level: 5 }, { id: null, name: 'Cendol Nyasar 12', country: 'SG', score: 35_250, level: 5 },
+  { id: null, name: 'Pak RT Pensiun', country: 'ID', score: 31_800, level: 5 }, { id: null, name: 'Bubur Miring 88', country: null, score: 28_400, level: 4 },
 ];
+const SAMPLE_SPOT: Spot = { row: { id: null, name: 'Kamu', country: 'ID', score: 9_350, level: 2 }, rank: 237, of: 1240 };
 
 let map = MAPS[0]!.id;
 let all = false;
 let turn = 0;
-/** Baris milik pemain ini di papan yang sedang dibuka, sesudah mengirim. */
-let mine: { map: string; name: string; score: number } | null = null;
+/** Skor yang dikirim di mode uji, supaya tampilannya tetap bisa dilihat. */
+let trial: { map: string; name: string; score: number; level: number } | null = null;
 
 /** Negara dari zona waktu perangkat. */
 const here = countryOf(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '');
@@ -93,45 +96,64 @@ function reportButton(id: number, name: string): HTMLButtonElement {
   return b;
 }
 
-function rowOf(r: Row, i: number): HTMLLIElement {
-  const own = mine?.map === map && mine.score === r.score && mine.name === r.name;
+function rowOf(r: Row, i: number, own: boolean): HTMLLIElement {
   const li = make('li', '', [i < 3 && `top${i + 1}`, own && 'me'].filter(Boolean).join(' '));
   const who = make('div');
   const name = make('b', r.name ?? 'Disembunyikan', r.name ? '' : 'masked');
   if (r.name) name.title = r.name;
   who.append(name, make('span', `Level ${r.level}`));
   li.append(make('em', String(i + 1)), flagIcon(r.country), who, make('strong', num.format(r.score)));
-  li.append(r.id && r.name && !own ? reportButton(r.id, r.name) : make('i', '', 'report'));
+  li.append(r.id && r.id > 0 && r.name && !own ? reportButton(r.id, r.name) : make('i', '', 'report'));
   return li;
 }
 
-async function fill(test: boolean): Promise<void> {
+/** Kartu di bawah papan: posisi pemain ini di antara semua yang pernah memasang skor. */
+function spotCard(spot: Spot | null): void {
+  const card = $('board-spot');
+  card.hidden = false;
+  if (!spot) {
+    card.replaceChildren(make('p', `Skormu belum ada di papan ini. Main, lalu pasang skormu!`));
+    return;
+  }
+  const { row, rank, of } = spot;
+  const where = make('div');
+  where.append(make('b', rankText(rank)), make('span', `dari ${num.format(of)} pemain`));
+  const score = make('div', '', 'sum');
+  score.append(make('strong', num.format(row.score)), make('span', `Level ${row.level}`));
+  card.replaceChildren(make('em', 'Kamu'), flagIcon(row.country), where, score);
+}
+
+async function fill(h: BoardHooks): Promise<void> {
+  const { saved, test } = h;
   const now = ++turn;
   for (const b of $('board-maps').children) b.setAttribute('aria-selected', String((b as HTMLElement).dataset.id === map));
   for (const b of $('board-time').children) b.setAttribute('aria-pressed', String(((b as HTMLElement).dataset.all === '1') === all));
   const list = $('board-list');
   const note = $('board-note');
   list.replaceChildren();
+  $('board-spot').hidden = true;
   $('board-said').textContent = '';
   note.textContent = 'Lagi ngintip papan…';
-  const rows = await loadBoard(map, all);
+  let [rows, spot] = await Promise.all([loadBoard(map, all), saved.player.id ? loadSpot(saved.player.id, map, all) : null]);
   if (now !== turn) return;
   if (!rows && test) {
-    const own = mine?.map === map ? [{ id: null, name: mine.name, country: 'ID', score: mine.score, level: 1 }] : [];
     note.textContent = 'Isi contoh (mode uji). Papan aslinya muncul di game yang sudah rilis.';
-    list.append(...[...SAMPLE, ...own].sort((a, b) => b.score - a.score).map(rowOf));
-    return;
-  }
-  note.textContent = rows ? (rows.length ? '' : all ? 'Belum ada yang masuk. Jadi yang pertama!' : 'Minggu ini masih kosong. Jadi yang pertama!') : LATER;
+    const own: Row | null = trial?.map === map ? { id: -1, name: trial.name, country: here, score: trial.score, level: trial.level } : null;
+    const sorted = [...SAMPLE, ...(own ? [own] : [])].sort((a, b) => b.score - a.score);
+    const at = own ? sorted.indexOf(own) + 1 : 0;
+    rows = sorted.slice(0, 10);
+    spot = own ? { row: own, rank: at > 10 ? SAMPLE_SPOT.rank : at, of: SAMPLE_SPOT.of } : SAMPLE_SPOT;
+  } else note.textContent = rows ? (rows.length ? '' : all ? 'Belum ada yang masuk. Jadi yang pertama!' : 'Minggu ini masih kosong. Jadi yang pertama!') : LATER;
   if (!rows) {
     const again = Object.assign(make('button', 'Coba lagi', 'second'), { type: 'button' });
-    again.addEventListener('click', () => void fill(test));
+    again.addEventListener('click', () => void fill(h));
     const li = make('li', '', 'retry');
     li.append(again);
     list.append(li);
     return;
   }
-  list.append(...rows.map(rowOf));
+  list.append(...rows.map((r, i) => rowOf(r, i, r.id !== null && r.id === spot?.row.id)));
+  if (rows.length) spotCard(spot);
 }
 
 function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
@@ -148,7 +170,7 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
   const flagLabel = make('label', '', 'tick');
   flagLabel.append(flag, make('span', 'Pasang bendera negaraku'), flagIcon(here));
   flagLabel.hidden = !here;
-  const rule = make('p', 'Namamu bakal dilihat semua pemain. Nama yang kasar, menghina, atau menyebut orang lain bisa dihapus.', 'fine');
+  const rule = make('p', 'Namamu bakal dilihat semua pemain. Nama yang kasar, menghina, atau menyebut orang lain bisa dihapus. Yang disimpan: nama, bendera, skor, level, dan kode acak perangkat.', 'fine');
   const status = make('p', '', 'warn');
   status.setAttribute('role', 'status');
   const go = Object.assign(make('button', 'Pasang skorku!', 'go'), { type: 'submit' });
@@ -176,14 +198,14 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
       }
       saved.player.name = shown;
       h.save();
-      mine = { map: result.map, name: shown, score: out.best };
-      const good = make('p', out.rank ? `Kamu peringkat ${num.format(out.rank)} minggu ini!` : 'Mode uji: skornya nggak benar-benar dikirim.', 'placed');
+      trial = h.test ? { map: result.map, name: shown, score: result.score, level: result.level } : null;
+      const good = make('p', out.rank ? `${rankText(out.rank)} minggu ini!` : 'Mode uji: skornya nggak benar-benar dikirim.', 'placed');
       good.setAttribute('role', 'status');
       form.replaceWith(good);
       all = false;
       map = result.map;
       done();
-      void fill(h.test);
+      void fill(h);
     })();
   });
   return form;
@@ -198,10 +220,10 @@ export function showBoard(h: BoardHooks, start: string, result?: Result, sent: (
       const b = Object.assign(make('button', m.name), { type: 'button' });
       b.dataset.id = m.id;
       b.setAttribute('role', 'tab');
-      b.addEventListener('click', () => { map = m.id; void fill(h.test); });
+      b.addEventListener('click', () => { map = m.id; void fill(h); });
       return b;
     }));
-    for (const b of $('board-time').children) b.addEventListener('click', () => { all = (b as HTMLElement).dataset.all === '1'; void fill(h.test); });
+    for (const b of $('board-time').children) b.addEventListener('click', () => { all = (b as HTMLElement).dataset.all === '1'; void fill(h); });
     $('board-erase').addEventListener('click', () => {
       const b = $('board-erase');
       if (b.dataset.sure !== '1') {
@@ -214,9 +236,9 @@ export function showBoard(h: BoardHooks, start: string, result?: Result, sent: (
         b.textContent = ok ? 'Skormu sudah dihapus' : 'Belum bisa dihapus, coba lagi';
         if (!ok) return;
         h.saved.player = { id: '', name: '', flag: h.saved.player.flag };
-        mine = null;
+        trial = null;
         h.save();
-        void fill(h.test);
+        void fill(h);
       });
     });
   }
@@ -227,5 +249,5 @@ export function showBoard(h: BoardHooks, start: string, result?: Result, sent: (
   $('board-entry').replaceChildren(...(result ? [entry(result, h, () => { erase.hidden = false; sent(); })] : []));
   ($('board') as HTMLDialogElement).showModal();
   document.querySelector('#board .page')!.scrollTop = 0;
-  void fill(h.test);
+  void fill(h);
 }
