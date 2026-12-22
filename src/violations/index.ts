@@ -1,0 +1,21 @@
+/** Semua pelanggar. Panduan menambah: docs/MENAMBAH-PELANGGAR.md */
+export { parkedAngkot, wildAngkot } from './angkots';
+export { bigThree } from './bigThree';
+export { hitchhike } from './hitchhike';
+export { naikBan, naikBubur, naikKardus, naikKeretaKardus, naikKursi, naikOdong, naikSendal, naikTroli } from './langka';
+export { leftTurn } from './leftTurn';
+export { loudPipe } from './loudPipe';
+export { illegalParking, snackStop } from './market';
+export { moge, mogeBoss } from './moge';
+export { naikAnjing } from './naikAnjing';
+export { phone } from './phone';
+export { gateRunner, trackStopper } from './rail';
+export { smoking } from './smoking';
+export { soundHoreg } from './soundHoreg';
+export { students } from './students';
+export { footPush, wildTow } from './towing';
+export { uTurn } from './uTurn';
+export { wheelie } from './wheelie';
+export { wrongWay } from './wrongWay';
+export { zebra } from './zebra';
+export { buangSampah, coretTembok, motorTrotoar, ojolNgetem, parkirTrotoar, petasan } from './trotoar';

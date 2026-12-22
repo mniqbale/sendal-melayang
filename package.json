@@ -1,0 +1,37 @@
+{
+  "name": "sendal-melayang",
+  "version": "0.17.0",
+  "description": "Game browser: tampol pelanggar lalu lintas pakai sandal jepit.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mniqbale/sendal-melayang.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:uji": "tsc --noEmit && vite build --mode uji && node scripts/inline.mjs",
+    "build:halaman": "tsc --noEmit && vite build --mode uji && node scripts/pecah.mjs",
+    "dialog": "vitest run tests/dialog.test.ts -u",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/lilita-one": "5.3.1",
+    "phaser": "4.3.0",
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

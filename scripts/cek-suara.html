@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek suara Sendal Melayang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7e0,#1b1d33);--card:light-dark(#ffffff,#26294a);--ink:light-dark(#22223b,#f4f1e6);--soft:light-dark(#5b5b75,#b9b8d0);--red:#d92323;--blue:#1746a2;--yel:#ffcf33;--ok:light-dark(#1f7a33,#7ed957);--line:light-dark(#22223b,#0d0e1c);--wave:light-dark(#22223b,#f4f1e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header{background:var(--red);color:#fff;padding:26px 16px;border-bottom:5px solid var(--line)}
+header div,main{max-width:900px;margin:auto}
+header h1{font-size:clamp(32px,6vw,48px);text-shadow:3px 3px 0 #22223b}
+header p{margin:10px 0 0;max-width:62ch;font-weight:700}
+main{padding:14px 16px 40px}
+.how{margin:4px 0 0;padding-left:22px;font-weight:700}
+.how li{margin:3px 0}
+section{background:var(--card);border:3px solid var(--line);border-radius:18px;margin-top:18px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 16px 10px}
+.head h2{font-size:23px;margin-right:auto}
+.tag{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--yel);color:#22223b}
+.tag.ok{background:transparent;color:var(--ok);border:2px solid currentColor}
+.btn{background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800;cursor:pointer}
+.scroll{overflow-x:auto;border-block:2px solid var(--line);background:var(--bg)}
+canvas{display:block;height:128px;cursor:pointer;touch-action:manipulation}
+.lines{list-style:none;margin:0;padding:2px 16px 12px}
+.lines>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;padding:12px 0;border-bottom:1px dashed var(--soft)}
+.lines>li:last-child{border:0}
+.play{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:var(--c);color:#fff;font-size:19px;cursor:pointer;padding:0}
+.play.on{background:var(--red)}
+.words{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-weight:700;font-size:16px}
+.ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.edge{display:flex;align-items:center;gap:4px;font-weight:700}
+.edge b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.edge button{width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:800;font-size:18px;cursor:pointer;padding:0}
+select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 8px;background:var(--bg);font-weight:700}
+.changed .words{border-color:var(--blue)}
+.off .words,.off .edge{opacity:.5}
+footer{position:sticky;bottom:0;background:var(--blue);color:#fff;border-top:4px solid var(--line);padding:10px 16px;z-index:2}
+footer div{max-width:900px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+footer p{margin:0;font-weight:800}
+#copy{background:var(--yel);color:#22223b;border:3px solid var(--line);border-radius:14px;min-height:48px;padding:0 20px;font-weight:800;font-size:17px;cursor:pointer}
+#out{display:block;width:min(900px,100%);margin:10px auto 0;height:120px;border-radius:12px;border:2px solid var(--line);padding:10px;font-size:14px;background:#fff;color:#22223b}
+#out[hidden]{display:none}
+@media (max-width:520px){.edge{width:100%;justify-content:space-between}.edge span{flex:1}}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Cek suara: rekaman v0.10.2</h1>
+  <p>Debat Naik Anjing ada paling atas. Geser batas tiap kalimat sampai suaranya pas dengan tulisannya.</p>
+</div></header>
+<main>
+  <ol class="how">
+    <li>Tekan ▶ untuk mendengar satu kalimat, atau klik gelombang suara untuk memutar dari titik itu.</li>
+    <li>Kalau meleset, geser garis tepi warnanya di gelombang, atau pakai tombol − dan +.</li>
+    <li>Ucapannya beda dari tulisan? Ubah tulisannya. Mau rekam ulang? Pilih di menunya.</li>
+    <li>Selesai, tekan Salin hasil dan tempel ke chat.</li>
+  </ol>
+  <div id="list"></div>
+</main>
+<footer><div>
+  <p id="sum" role="status"></p>
+  <button id="copy" type="button">Salin hasil</button>
+</div><textarea id="out" hidden readonly aria-label="Hasil cek suara"></textarea></footer>
+<script>
+{
+const DATA = /*DATA*/;
+const AUDIO = /*AUDIO*/;
+const COLORS = ['#1746a2', '#b3470f', '#1f7a33', '#7b3fa0', '#a3195b', '#0f6f78', '#7a5b00', '#4a4a6a'];
+const STATES = { ada: 'Suaranya ada', kosong: 'Tidak ada di rekaman', ulang: 'Mau rekam ulang' };
+const KEY = 'cek-suara-v0102';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+const G = DATA.map((g) => ({ ...g, rows: g.rows.map((r, i) => {
+  const s = saved[g.key + i] || {};
+  const ok = Number.isFinite(s.a) && Number.isFinite(s.b) && s.a >= 0 && s.b <= g.dur + .01 && s.b > s.a;
+  return { ...r, a0: r.a, b0: r.b, t0: r.t, a: ok ? s.a : r.a, b: ok ? s.b : r.b, t: typeof s.t === 'string' ? s.t : r.t, st: STATES[s.st] ? s.st : 'ada' };
+}) }));
+const list = document.getElementById('list');
+const edge = (gi, ri, e, name) => `<div class="edge"><span>${name}</span><button type="button" data-n="-0.05" data-e="${e}" data-g="${gi}" data-r="${ri}" aria-label="${name} lebih cepat">−</button><b data-v="${e}"></b><button type="button" data-n="0.05" data-e="${e}" data-g="${gi}" data-r="${ri}" aria-label="${name} lebih lambat">+</button></div>`;
+list.innerHTML = G.map((g, gi) => `<section data-g="${gi}">
+  <div class="head"><h2>${esc(g.name)}</h2><span class="tag${g.cek ? '' : ' ok'}">${g.cek ? 'Perlu dicek' : 'Kemungkinan pas'}</span>
+    <button class="btn" type="button" data-seq="${gi}">▶ Berurutan</button><button class="btn" type="button" data-whole="${gi}">▶ Rekaman utuh</button></div>
+  <div class="scroll"><canvas role="img" aria-label="Gelombang suara ${esc(g.name)}"></canvas></div>
+  <ol class="lines">${g.rows.map((r, ri) => `<li data-r="${ri}" style="--c:${COLORS[ri % 8]}">
+    <button class="play" type="button" data-p="${ri}" data-g="${gi}" aria-label="Putar kalimat ${ri + 1}">▶</button>
+    <div><label><small>${ri + 1}. ${esc(r.who || 'Kalimat')}</small><input class="words" data-g="${gi}" data-r="${ri}" value="${esc(r.t)}"></label></div>
+    <div class="ctl">${edge(gi, ri, 'a', 'Mulai')}${edge(gi, ri, 'b', 'Selesai')}
+      <select data-g="${gi}" data-r="${ri}" aria-label="Keadaan suara kalimat ${ri + 1}">${Object.entries(STATES).map(([k, v]) => `<option value="${k}"${k === r.st ? ' selected' : ''}>${v}</option>`).join('')}</select></div></li>`).join('')}</ol></section>`).join('');
+const secs = [...list.children];
+const isChanged = (r) => Math.abs(r.a - r.a0) > .004 || Math.abs(r.b - r.b0) > .004 || r.t !== r.t0 || r.st !== 'ada';
+
+function draw(gi, head) {
+  const g = G[gi], box = secs[gi].querySelector('.scroll'), c = box.firstElementChild;
+  const W = Math.max(box.clientWidth, Math.round(g.dur * 75)), H = 128, dpr = Math.min(2, devicePixelRatio || 1);
+  if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = H * dpr; c.style.width = W + 'px'; }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+  const X = (t) => t / g.dur * W, css = getComputedStyle(c);
+  x.fillStyle = css.color; x.globalAlpha = .75;
+  const n = g.peaks.length;
+  for (let i = 0; i < n; i++) { const h = Math.max(1, g.peaks[i] / 99 * 84); x.fillRect(i / n * W, 74 - h / 2, Math.max(1, W / n - .4), h); }
+  x.globalAlpha = 1; x.font = '800 14px Nunito, sans-serif';
+  g.rows.forEach((r, i) => {
+    if (r.st === 'kosong') return;
+    const a = X(r.a), b = X(r.b); x.fillStyle = COLORS[i % 8];
+    x.globalAlpha = .28; x.fillRect(a, 24, b - a, H - 24); x.globalAlpha = 1;
+    x.fillRect(a, 0, Math.max(b - a, 20), 21); x.fillRect(a, 21, 3, H); x.fillRect(b - 3, 21, 3, H);
+    x.beginPath(); x.arc(a + 1.5, H - 14, 7, 0, 7); x.arc(b - 1.5, H - 14, 7, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.fillText(String(i + 1), a + 6, 15);
+  });
+  if (head != null) { x.fillStyle = '#d92323'; x.fillRect(X(head) - 1, 0, 3, H); }
+}
+function sync(gi, ri) {
+  const r = G[gi].rows[ri], li = secs[gi].querySelector(`li[data-r="${ri}"]`);
+  li.querySelector('[data-v=a]').textContent = r.a.toFixed(2);
+  li.querySelector('[data-v=b]').textContent = r.b.toFixed(2);
+  li.classList.toggle('changed', isChanged(r)); li.classList.toggle('off', r.st !== 'ada');
+}
+function store() {
+  const o = {};
+  G.forEach((g) => g.rows.forEach((r, i) => { if (isChanged(r)) o[g.key + i] = { a: r.a, b: r.b, t: r.t, st: r.st }; }));
+  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {}
+  document.getElementById('sum').textContent = `${Object.keys(o).length} kalimat diubah`;
+}
+function setEdge(gi, ri, e, v) {
+  const g = G[gi], r = g.rows[ri];
+  v = Math.round(v * 100) / 100;
+  if (e === 'a') r.a = Math.max(0, Math.min(v, r.b - .1)); else r.b = Math.min(g.dur, Math.max(v, r.a + .1));
+  sync(gi, ri); draw(gi);
+}
+
+let ctx = null, now = null, turn = 0;
+const bufs = {};
+async function buffer(k) {
+  ctx ??= new AudioContext();
+  if (!bufs[k]) { const s = atob(AUDIO[k]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); bufs[k] = await ctx.decodeAudioData(b.buffer); }
+  return bufs[k];
+}
+function stop() {
+  turn++;
+  if (!now) return;
+  const n = now; now = null;
+  cancelAnimationFrame(n.raf); try { n.src.stop(); } catch {}
+  n.btn?.classList.remove('on'); draw(n.gi); n.done();
+}
+async function play(gi, a, b, btn) {
+  stop(); const mine = turn;
+  let buf;
+  try { buf = await buffer(G[gi].key); await ctx.resume(); } catch { document.getElementById('sum').textContent = 'Suaranya tidak bisa diputar di browser ini'; return false; }
+  if (mine !== turn) return false;
+  return new Promise((ok) => {
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+    const t0 = ctx.currentTime; src.start(0, a, b - a); btn?.classList.add('on');
+    const me = now = { src, gi, btn, raf: 0, done: () => ok(false) };
+    const tick = () => { if (now !== me) return; draw(gi, Math.min(b, a + ctx.currentTime - t0)); me.raf = requestAnimationFrame(tick); };
+    tick();
+    src.onended = () => { if (now !== me) return; now = null; cancelAnimationFrame(me.raf); btn?.classList.remove('on'); draw(gi); ok(true); };
+  });
+}
+const playRow = (gi, ri) => { const r = G[gi].rows[ri]; return play(gi, r.a, r.b, secs[gi].querySelector(`[data-p="${ri}"]`)); };
+
+list.addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.n) { setEdge(+d.g, +d.r, d.e, G[d.g].rows[d.r][d.e] + Number(d.n)); store(); return; }
+  if (b.classList.contains('on')) return stop();
+  if (d.p) return void playRow(+d.g, +d.p);
+  if (d.whole) return void play(+d.whole, 0, G[d.whole].dur, b);
+  if (d.seq) for (let i = 0; i < G[d.seq].rows.length; i++) {
+    if (G[d.seq].rows[i].st === 'kosong') continue;
+    if (!await playRow(+d.seq, i)) return;
+    const t = turn; await new Promise((r) => setTimeout(r, 350)); if (t !== turn) return;
+  }
+});
+list.addEventListener('input', (e) => {
+  const { g, r } = e.target.dataset; if (g == null) return;
+  if (e.target.matches('.words')) G[g].rows[r].t = e.target.value; else if (e.target.matches('select')) G[g].rows[r].st = e.target.value;
+  sync(+g, +r); draw(+g); store();
+});
+secs.forEach((s, gi) => {
+  const c = s.querySelector('canvas'); let drag = null;
+  const at = (e) => { const b = c.getBoundingClientRect(); return (e.clientX - b.left) / b.width * G[gi].dur; };
+  const near = (e) => {
+    const b = c.getBoundingClientRect(), t = at(e), lim = (e.pointerType === 'touch' ? 18 : 9) / b.width * G[gi].dur; let best = null, bd = lim;
+    // Dua tepi yang menempel: pilih tepi milik potongan di sisi yang disentuh.
+    G[gi].rows.forEach((r, ri) => { if (r.st === 'kosong') return; for (const k of ['a', 'b']) { const inside = k === 'a' ? t >= r.a : t <= r.b; const dd = Math.abs(t - r[k]) + (inside ? 0 : .02); if (dd < bd) { bd = dd; best = { ri, k }; } } });
+    return best;
+  };
+  c.addEventListener('pointerdown', (e) => { drag = near(e); if (drag) { stop(); c.setPointerCapture(e.pointerId); } });
+  c.addEventListener('pointermove', (e) => { if (drag) { drag.moved = true; setEdge(gi, drag.ri, drag.k, at(e)); } else c.style.cursor = near(e) ? 'ew-resize' : 'pointer'; });
+  // Jari di garis tepi menggeser garis, bukan menggulir halaman.
+  c.addEventListener('touchstart', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  c.addEventListener('pointerup', () => { if (drag?.moved) { const { ri } = drag; store(); void playRow(gi, ri); c.dataset.skip = '1'; } drag = null; });
+  c.addEventListener('pointercancel', () => { drag = null; store(); });
+  c.addEventListener('click', (e) => { if (c.dataset.skip) { delete c.dataset.skip; return; } void play(gi, Math.max(0, at(e)), G[gi].dur); });
+  G[gi].rows.forEach((_, ri) => sync(gi, ri)); draw(gi);
+});
+new ResizeObserver(() => G.forEach((_, i) => { if (now?.gi !== i) draw(i); })).observe(list);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => G.forEach((_, i) => draw(i)));
+new MutationObserver(() => G.forEach((_, i) => draw(i))).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+store();
+
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const b = e.currentTarget, out = document.getElementById('out');
+  out.value = 'Hasil cek suara Sendal Melayang (rekaman v0.10.2)\n' + G.map((g) => `# ${g.key}\n` + g.rows.map((r, i) =>
+    `${i + 1} [${r.a.toFixed(2)}-${r.b.toFixed(2)}] ${isChanged(r) ? 'UBAH' : '='} ${r.t0}${r.t !== r.t0 ? ` → ${r.t}` : ''}${r.st !== 'ada' ? ` (${STATES[r.st]})` : ''}`).join('\n')).join('\n');
+  out.hidden = false; out.select();
+  try { await navigator.clipboard.writeText(out.value); b.textContent = 'Tersalin!'; } catch { b.textContent = 'Salin dari kotak di bawah'; }
+  setTimeout(() => { b.textContent = 'Salin hasil'; }, 2500);
+});
+}
+</script>
+</body>
+</html>

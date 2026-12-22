@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Sendal Melayang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tampol pelanggar lalu lintas pakai sandal jepit. Game browser open source.">
+<meta name="theme-color" content="#1f8fa6">
+<meta name="referrer" content="no-referrer">
+<!-- publik: dibuang di versi satu file dan versi berpaket -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./ikon-192.png">
+<link rel="apple-touch-icon" href="./ikon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sendal Melayang">
+<meta property="og:description" content="Tampol pelanggar lalu lintas pakai sandal jepit. Gratis, langsung main di browser.">
+<meta property="og:image" content="https://mniqbale.github.io/sendal-melayang/bagikan.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /publik -->
+</head>
+<body>
+<div id="game" aria-hidden="true"></div>
+<div id="wait" role="status" popover="manual"><p>Nyiapin jalanan&hellip;</p><div class="bar"><i id="wait-fill"></i></div></div>
+
+<div id="danger"></div>
+<div id="hud" hidden>
+  <div class="top">
+    <div class="stat"><span>Skor</span><b id="score">0</b><em id="coins" class="coin" aria-label="Koin">0</em></div>
+    <div class="stat city">
+      <div class="row"><span id="level">Level 1</span><b id="time">35</b></div>
+      <div class="chaos" id="chaos" role="meter" aria-label="Kota Kacau" aria-valuemin="0" aria-valuemax="100"><i></i><em>Kota Kacau</em></div>
+    </div>
+    <div class="tools">
+      <button id="mute" class="round" type="button" aria-label="Matikan suara">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor"/><path class="wave" d="M17 8q3 4 0 8M19.5 5.5q5 6.5 0 13"/><path class="cross" d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+      <button id="pause" class="round" type="button" aria-label="Jeda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg>
+      </button>
+    </div>
+  </div>
+  <ul id="missions" aria-label="Misi level ini"></ul>
+  <p id="goal" role="status" hidden></p>
+  <div id="boss" hidden>
+    <b id="boss-name"></b>
+    <div id="boss-bar" role="meter" aria-label="Nyawa bos" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </div>
+  <p id="banner" role="status"></p>
+  <div id="powers">
+    <!-- Emosi Pak Soleh: bukan tombol. Penuh 100% = Mode Murka. -->
+    <div id="emosi" role="meter" aria-label="Emosi Pak Soleh" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i id="emosi-fill"></i><span id="emosi-text">Emosi Pak Soleh 0%</span>
+    </div>
+    <div class="buttons">
+      <button id="emak" type="button" disabled aria-describedby="emak-help">
+        <i id="fill"></i><span id="emak-text">Ulti emak 0/12</span>
+      </button>
+      <button id="jurus" type="button" disabled aria-describedby="jurus-help">
+        <i id="jurus-fill"></i><span id="jurus-text">Kombo: pakai setelan rahasia</span>
+      </button>
+    </div>
+  </div>
+  <p id="emak-help" class="sr-only">Ulti, bantuan emak-emak. Terisi 1 tiap pelanggar yang ditampol. Penuh: panggil emak-emak.</p>
+  <p id="jurus-help" class="sr-only">Kombo, kekuatan Pak Soleh. Terisi tiap tampolan beruntun selama memakai setelan rahasia. Penuh: pakai kekuatannya.</p>
+</div>
+
+<button id="skip" type="button" hidden>Lewati</button>
+
+<!-- Tutorial pemain baru: penanda di layar dan penjelasan singkat. -->
+<div id="coach" hidden>
+  <i id="coach-ring" aria-hidden="true"></i>
+  <div id="coach-card" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+    <p class="lead" id="coach-step"></p>
+    <h3 id="coach-title"></h3>
+    <p id="coach-text"></p>
+    <div class="row">
+      <button id="coach-skip" class="plain" type="button">Lewati latihan</button>
+      <button id="coach-ok" class="go" type="button">Oke!</button>
+    </div>
+  </div>
+</div>
+
+<main id="menu" class="title" hidden>
+  <div class="purse">
+    <span id="shop-coins" class="coin" aria-label="Koin">0</span>
+    <span id="star-count" class="starry" aria-label="Bintang">0</span>
+    <button id="settings-btn" class="round" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg></button>
+  </div>
+  <h1 class="brand"><img id="logo" alt="Sendal Melayang" hidden><span id="title">Sendal <br>Melayang</span></h1>
+  <div class="deck">
+    <div id="maps" role="radiogroup" aria-label="Pilih lokasi"></div>
+    <div class="start">
+      <p id="best" role="status"></p>
+      <button id="play" class="go" type="button">Ambil sandal!</button>
+      <label class="from" hidden>Mulai dari level <select id="from"></select></label>
+    </div>
+    <nav class="dock" aria-label="Menu lain">
+      <button id="shop-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6q-1.5 2.5-4.5 0-3 2.5-4.5 0-1.500 2.5-4.500 0-3 2.5-4.500 0M10 20v-5h4v5"/></svg><b>Lapak</b></button>
+      <button id="tasks-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8l1.4 1.4L13 7M9 14l1.4 1.4L13 13M15.5 8.5h.1M15.5 14.5h.1"/></svg><b>Tugas</b><span id="task-count"></span></button>
+      <button id="album-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5q4-2 8 1v14q-4-3-8-1zM20 5q-4-2-8 1v14q4-3 8-1z"/></svg><b>Buku Anomali</b><span id="book-count"></span></button>
+    </nav>
+    <p class="foot">
+      <button id="guide-btn" type="button">Petunjuk</button>
+      <button id="creator-btn" type="button">Pembuat</button>
+      <button id="open-all" type="button" hidden>Buka semua lokasi (mode uji)</button>
+    </p>
+  </div>
+</main>
+
+<section id="boot" aria-labelledby="boot-title">
+  <div class="boot-inner">
+    <h1 id="boot-title"><img id="boot-logo" alt="Sendal Melayang" hidden><span>Sendal Melayang</span></h1>
+    <div id="loading">
+      <div class="bar" role="progressbar" aria-label="Memuat" aria-valuemin="0" aria-valuemax="100"><i id="boot-fill"></i></div>
+      <p id="boot-text">Nyari sandal sebelah&hellip;</p>
+    </div>
+    <div id="consent" class="cloth" hidden>
+      <h2>Sebelum mulai</h2>
+      <ul>
+        <li><b>Cuma bercanda.</b> Semua tokoh, merek, dan plat nomor di sini karangan. Di jalan beneran, tetap tertib dan jangan main tangan.</li>
+        <li><b>Privasi.</b> Tidak ada akun, iklan, atau pelacak. Rekor, koin, dan pengaturan cuma disimpan di browser perangkatmu.</li>
+        <li><b>Suara dan cahaya.</b> Ada musik, teriakan, dan kilatan saat jurus. Semua bisa diatur di Pengaturan.</li>
+      </ul>
+      <button id="agree" class="go" type="button">Setuju, gas!</button>
+    </div>
+  </div>
+</section>
+
+<dialog id="intro" class="cloth" aria-labelledby="intro-title">
+  <div id="intro-result" hidden>
+    <p id="intro-stars" class="stars"></p>
+    <ul id="intro-done" class="missions"></ul>
+  </div>
+  <p id="intro-unlock" class="note" hidden></p>
+  <p class="lead" id="intro-level"></p>
+  <h2 id="intro-title"></h2>
+  <ul id="intro-cards" class="cards"></ul>
+  <p class="note" id="intro-note"></p>
+  <div class="todo"><h3>Bintang di level ini</h3><ul id="intro-missions" class="missions"></ul></div>
+  <button id="next" class="go" type="button">Gas!</button>
+</dialog>
+
+<dialog id="paused" class="cloth" aria-labelledby="paused-title">
+  <h2 id="paused-title">Ngadem dulu</h2>
+  <button id="resume" class="go" type="button">Lanjut</button>
+  <button id="pause-settings" class="second" type="button">Pengaturan</button>
+  <button id="quit" class="plain" type="button">Balik ke menu</button>
+</dialog>
+
+<dialog id="result" class="cloth" aria-labelledby="result-title">
+  <h2 id="result-title" class="sr-only">Kota kacau balau!</h2>
+  <img id="paper" alt="">
+  <div class="after">
+    <button id="again" class="go" type="button">Tampol lagi</button>
+    <button id="share" class="second" type="button">Bagikan koran</button>
+    <p id="share-note" role="status"></p>
+    <details><summary>Rincian permainan</summary><ul id="summary"></ul></details>
+  <button id="result-shop" class="second" type="button">Belanja di lapak <span id="result-coins" class="coin">0</span></button>
+  <button id="menu-btn" class="plain" type="button">Balik ke menu</button>
+  </div>
+</dialog>
+
+<dialog id="album" class="cloth" aria-labelledby="album-title">
+  <h2 id="album-title">Buku Anomali</h2>
+  <div id="tabs" role="tablist"></div>
+  <p class="lead" id="book-note"></p>
+  <ul id="book"></ul>
+  <button id="reveal" class="second" type="button" hidden>Buka semua (mode uji)</button>
+  <button id="relock" class="plain" type="button" hidden>Kunci semua lagi (mode uji)</button>
+  <button id="album-close" class="plain" type="button">Tutup</button>
+</dialog>
+
+<dialog id="tasks" class="cloth sheetlike" aria-labelledby="tasks-title">
+  <h2 id="tasks-title">Tugas Pak Soleh</h2>
+  <p class="lead" id="task-news" role="status"></p>
+  <div class="page">
+    <h3>Tugas hari ini</h3>
+    <ul id="daily" class="tasks"></ul>
+    <h3>Pencapaian</h3>
+    <ul id="feats" class="tasks"></ul>
+  </div>
+  <button id="tasks-close" class="plain" type="button">Tutup</button>
+</dialog>
+
+<dialog id="settings" class="cloth" aria-labelledby="settings-title">
+  <h2 id="settings-title">Pengaturan</h2>
+  <div class="sliders">
+    <label for="vol-music">Musik latar</label><input type="range" id="vol-music" min="0" max="100" step="5"><output for="vol-music"></output>
+    <label for="vol-street">Suasana jalan</label><input type="range" id="vol-street" min="0" max="100" step="5"><output for="vol-street"></output>
+    <label for="vol-anomaly">Suara anomali</label><input type="range" id="vol-anomaly" min="0" max="100" step="5"><output for="vol-anomaly"></output>
+    <label for="vol-sfx">Efek tampolan</label><input type="range" id="vol-sfx" min="0" max="100" step="5"><output for="vol-sfx"></output>
+  </div>
+  <label class="switch"><input type="checkbox" id="talk"> Dialog anomali bersuara</label>
+  <label class="switch"><input type="checkbox" id="flash"> Kilatan hitam-putih saat jurus</label>
+  <label class="switch"><input type="checkbox" id="mute-all"> Bisukan semua suara</label>
+  <button id="retutor" class="plain" type="button">Ulangi tutorial di permainan berikutnya</button>
+  <button id="settings-close" class="plain" type="button">Tutup</button>
+</dialog>
+
+<dialog id="guide" class="cloth sheetlike" aria-labelledby="guide-title">
+  <h2 id="guide-title">Petunjuk</h2>
+  <div class="page" tabindex="0"></div>
+  <form method="dialog"><button class="plain">Tutup</button></form>
+</dialog>
+
+<dialog id="creator" class="cloth sheetlike" aria-labelledby="creator-title">
+  <h2 id="creator-title">Yang bikin</h2>
+  <div class="page" tabindex="0"></div>
+  <form method="dialog"><button class="plain">Tutup</button></form>
+</dialog>
+
+<dialog id="shop" class="cloth" aria-labelledby="shop-title">
+  <header>
+    <img id="model" alt="Pak Soleh dengan setelan sekarang">
+    <div><h2 id="shop-title">Lapak Pak Soleh</h2><p class="purse">Koinmu <span id="wallet" class="coin">0</span></p></div>
+  </header>
+  <p id="shop-news" role="status"></p>
+  <div id="shop-tabs" role="tablist"></div>
+  <ul id="goods"></ul>
+  <button id="gift" class="plain" type="button" hidden>+1.000 koin (mode uji)</button>
+  <button id="shop-close" class="plain" type="button">Tutup</button>
+</dialog>
+
+<noscript>Game ini butuh JavaScript.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
