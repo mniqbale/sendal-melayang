@@ -1,6 +1,6 @@
 {
   "name": "sendal-melayang",
-  "version": "0.20.1",
+  "version": "0.20.2",
   "description": "Game browser: tampol pelanggar lalu lintas pakai sandal jepit.",
   "private": true,
   "type": "module",

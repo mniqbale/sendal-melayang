@@ -287,9 +287,9 @@ body.playing #danger.on { opacity: 1; }
 .title { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; overflow: auto; color: #fff;
   padding: max(12px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
   background: linear-gradient(rgb(28 20 40 / .5), transparent 30%, rgb(28 20 40 / .25) 45%, rgb(28 20 40 / .92) 72%); }
-.purse { width: min(1080px, 100%); padding: 0 16px; display: flex; align-items: center; gap: 8px; }
-.purse > span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: rgb(28 20 40 / .78); font: 400 19px/1 'Lilita One', sans-serif; }
-.purse .round { color: var(--ink); }
+#menu .purse { width: min(1080px, 100%); padding: 0 16px; display: flex; align-items: center; gap: 8px; }
+#menu .purse > span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: rgb(28 20 40 / .78); font: 400 19px/1 'Lilita One', sans-serif; }
+#menu .purse .round { color: var(--ink); }
 #board-btn { margin-left: auto; padding: 4px; }
 #board-btn img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .starry::before { content: '★'; margin-right: 6px; color: var(--yellow); font-size: 21px; line-height: 1; }
