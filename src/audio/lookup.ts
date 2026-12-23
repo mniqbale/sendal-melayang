@@ -4,7 +4,7 @@ export interface Clip { file: string; at: number; end: number }
 
 /** Nama file rekaman untuk satu kalimat. Tanda * diganti urutan kalimatnya. */
 export function voiceKey(set: VoiceSet, line: string): string {
-  return set.lines[line]?.[2] ?? set.file.replace('*', String(Object.keys(set.lines).indexOf(line)));
+  return set.lines[line]?.[2] ?? set.file.replaceAll('*', String(Object.keys(set.lines).indexOf(line)));
 }
 
 /** Potongan suara untuk kalimat ini, atau null kalau belum ada (atau belum dicek). */
