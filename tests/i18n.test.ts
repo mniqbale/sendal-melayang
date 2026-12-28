@@ -73,6 +73,9 @@ it('memilih bahasa: pilihan pemain dulu, lalu bahasa browser', () => {
   expect(detect(null, ['en-US', 'id'])).toBe('id');
   expect(detect(null, ['ms-MY'])).toBe('id');
   expect(detect(null, [])).toBe('id');
+  expect(detect(null, ['en-US'], 'Asia/Jakarta')).toBe('id');
+  expect(detect(null, ['en-US'], 'Asia/Tokyo')).toBe('en');
+  expect(detect('en', ['en-US'], 'Asia/Jakarta')).toBe('en');
   expect(detect('en', ['id-ID'])).toBe('en');
   expect(detect('id', ['en-GB'])).toBe('id');
   expect(detect('fr', ['id'])).toBe('id');

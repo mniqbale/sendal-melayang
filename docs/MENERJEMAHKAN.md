@@ -28,4 +28,4 @@ Kalimat yang belum ada terjemahannya tampil dalam bahasa Indonesia. Yang masih b
 - Kalimat yang memuat nama lewat `` tr`${nama} lengah!` ``.
 - Di mode uji, `__missing` di konsol berisi kalimat yang belum diterjemahkan.
 
-Bahasa mengikuti browser pemain, dan bisa diganti di layar pembuka atau Pengaturan.
+Perangkat dengan zona waktu Indonesia dapat versi Indonesia, sisanya mengikuti bahasa browser. Bahasanya bisa diganti di layar pembuka atau Pengaturan.

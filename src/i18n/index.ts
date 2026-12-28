@@ -8,15 +8,20 @@ import { EN } from './en';
 export type Lang = 'id' | 'en';
 const KEY = 'sendal-melayang:lang';
 
-/** Pilihan pemain dulu, lalu bahasa browsernya. Penutur Indonesia dan Melayu dapat versi Indonesia. */
-export function detect(stored: string | null, wanted: readonly string[]): Lang {
+const HOME = ['Asia/Jakarta', 'Asia/Pontianak', 'Asia/Makassar', 'Asia/Ujung_Pandang', 'Asia/Jayapura'];
+/**
+ * Pilihan pemain dulu, lalu tempatnya, lalu bahasa browsernya. Banyak orang Indonesia memakai HP dan browser
+ * berbahasa Inggris, jadi zona waktu Indonesia selalu dapat versi Indonesia.
+ */
+export function detect(stored: string | null, wanted: readonly string[], zone = ''): Lang {
   if (stored === 'id' || stored === 'en') return stored;
+  if (HOME.includes(zone)) return 'id';
   return !wanted.length || wanted.some((l) => /^(id|ms|jv|su)\b/i.test(l)) ? 'id' : 'en';
 }
 const stored = (): string | null => {
   try { return localStorage.getItem(KEY); } catch { return null; }
 };
-export const LANG: Lang = typeof document === 'undefined' ? 'id' : detect(stored(), navigator.languages ?? []);
+export const LANG: Lang = typeof document === 'undefined' ? 'id' : detect(stored(), navigator.languages ?? [], Intl.DateTimeFormat().resolvedOptions().timeZone);
 export const LOCALE = LANG === 'en' ? 'en-US' : 'id-ID';
 
 /** Teks sudah tersebar di mana-mana waktu bahasanya diganti, jadi halamannya dimuat ulang. */
