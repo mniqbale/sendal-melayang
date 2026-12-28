@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Phaser from 'phaser';
 import type { Layout } from '../core/layout';
 import { FONT } from './style';
@@ -32,13 +33,14 @@ export class Director {
   }
 
   /** Nama jurus, dibanting ke layar. Memakai waktu nyata, jadi tetap bergerak saat freeze. */
-  title(text: string): void {
+  title(source: string): void {
+    const text = t(source);
     this.name?.text.destroy();
     const l = this.layout();
-    const t = this.scene.add.text(l.w / 2, l.h * 0.27, text, {
+    const label = this.scene.add.text(l.w / 2, l.h * 0.27, text, {
       fontFamily: FONT, fontSize: `${Math.round(Math.min(112, (l.w * 1.5) / text.length))}px`, color: '#ffcf33', stroke: '#2a2233', strokeThickness: 20,
     }).setOrigin(0.5).setAngle(-6).setDepth(8500).setResolution(this.density());
-    this.name = { text: t, t: 0 };
+    this.name = { text: label, t: 0 };
     this.updateTitle(0);
   }
   private updateTitle(dt: number): void {
@@ -108,8 +110,9 @@ export class Director {
   }
 
   /** Pita potret melintang dengan nama jurus. Permainan berhenti selama ini. */
-  cutIn(face: string, title: string, color: number, then: () => void): void {
+  cutIn(face: string, source: string, color: number, then: () => void): void {
     if (this.calm) return then();
+    const title = t(source);
     // Sudah ada potret yang tampil (mis. Mode Murka pas jurus amarah): antre di belakangnya.
     // Dulu potret kedua menimpa yang pertama, dan yang pertama tertinggal di layar selamanya.
     if (this.cut) {

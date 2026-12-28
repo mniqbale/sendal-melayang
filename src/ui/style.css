@@ -155,6 +155,12 @@ body.egg #banner { opacity: 0 !important; }
 #danger { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; box-shadow: inset 0 0 110px 30px rgb(217 35 35 / .75); }
 body.playing #danger.on { opacity: 1; }
 .switch { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; margin-top: 12px; font-weight: 700; cursor: pointer; }
+.lang { display: inline-flex; gap: 4px; padding: 4px; border: 3px solid var(--ink); border-radius: 14px; background: #fffdf5; }
+.lang button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 800 16px Nunito, system-ui, sans-serif; cursor: pointer; }
+.lang button[aria-pressed=true] { background: var(--yellow); }
+.lang-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.lang-row[hidden] { display: none; }
+#consent .lang { position: fixed; z-index: 2; top: 12px; right: 12px; }
 .switch input { width: 22px; height: 22px; accent-color: var(--red); }
 /* Buku Anomali di HP yang dimiringkan: sisakan tempat buat daftarnya. */
 @media (max-height: 560px) {
@@ -465,9 +471,12 @@ dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
   #settings h2 { font-size: 24px; }
   .sliders { margin: 8px 0 4px; gap: 6px 10px; }
   #settings[open] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 22px; align-content: start; }
-  #settings h2, #settings-close { grid-column: 1 / -1; }
-  #settings .sliders { grid-column: 1; grid-row: 2 / span 3; }
-  #settings .switch { grid-column: 2; align-self: center; }
+  #settings h2 { grid-column: 1 / -1; }
+  #settings .sliders { grid-column: 1; grid-row: 2 / span 4; align-self: start; }
+  #settings .switch, #lang-row { grid-column: 2; align-self: center; margin-top: 4px; }
+  #retutor { grid-column: 1; }
+  #settings-close { grid-column: 2; }
+  #consent .lang { right: auto; left: 12px; }
 }
 @media (max-width: 480px) {
   #emak, #jurus, #emak.ready { font-size: 14px; }
@@ -695,3 +704,10 @@ button.report:not(.sure):not(:disabled) { background: radial-gradient(circle, tr
 /* Layar pendek: penjelasan pembuka tetap muat bersama tombolnya. */
 @media (max-height: 700px) { #consent { padding: 12px 18px 12px; } #consent ul { font-size: 14px; line-height: 1.35; } #consent li { margin-top: 5px; } #consent h2 { font-size: 28px; } }
 @media (max-height: 700px) and (max-width: 640px) { #boot-logo { max-height: 118px; } }
+@media (max-height: 700px) and (max-width: 640px) and (orientation: portrait) {
+  .boot-inner:has(#consent:not([hidden])) > h1 { margin-top: 30px; }
+  #boot-logo { max-height: 100px; }
+  #consent { margin-top: 12px; }
+  #consent .lang { top: 6px; right: 6px; padding: 2px; border-width: 2px; }
+  #consent .lang button { min-height: 36px; padding: 0 12px; font-size: 14px; }
+}

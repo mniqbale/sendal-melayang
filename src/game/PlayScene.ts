@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Phaser from 'phaser';
 import { CONFIG } from '../core/config';
 import { makeLayout, type Layout } from '../core/layout';
@@ -506,7 +507,7 @@ export class PlayScene extends Phaser.Scene {
         this.crowdSays(BOOS, 0.5);
         this.hangout.react('salah');
         this.training?.wrong();
-        this.floatText(at.x, at.y, lost ? `Salah!  -${lost}` : 'Salah tampol!', '#ff8f80', 42);
+        this.floatText(at.x, at.y, lost ? `${t('Salah!')}  -${lost}` : 'Salah tampol!', '#ff8f80', 42);
         const view = this.views.get(v.id);
         if (view) view.hop = 1;
       },
@@ -648,7 +649,7 @@ export class PlayScene extends Phaser.Scene {
         // Bos yang tumbang sudah dirayakan besar-besaran.
         if (m.kind === 'boss') return;
         if (done) this.sfx.gold();
-        this.hooks.announce((done ? LINES.banner.missionDone : LINES.banner.missionFailed) + m.text);
+        this.hooks.announce(t(done ? LINES.banner.missionDone : LINES.banner.missionFailed) + t(m.text));
       },
       siren: () => {
         this.sfx.ambulance();
@@ -679,7 +680,7 @@ export class PlayScene extends Phaser.Scene {
       extra: () => {
         this.rage(LINES.extraCutIn, LINES.banner.extra);
         const { w, h } = this.layout;
-        this.floatText(w / 2, h * 0.42, `+${CONFIG.extra.score} KEMARAHAN EKSTRA!`, '#ff3b30', 44);
+        this.floatText(w / 2, h * 0.42, `+${CONFIG.extra.score} ${t('KEMARAHAN EKSTRA!')}`, '#ff3b30', 44);
         this.stage.shake(0.12, 1);
       },
       jurusReady: () => {
@@ -808,7 +809,7 @@ export class PlayScene extends Phaser.Scene {
       this.hero.strike(x, z, 0, false, 'whistle');
       this.sfx.whistle();
       this.reply(v);
-      this.floatText(at.x, at.y + 20, `Ditegur!  +${points}`, '#7ed957', 40);
+      this.floatText(at.x, at.y + 20, `${t('Ditegur!')}  +${points}`, '#7ed957', 40);
       this.launch(v, v.dir, 1);
       return;
     }
@@ -863,7 +864,7 @@ export class PlayScene extends Phaser.Scene {
     this.sfx.gold();
     this.spark(at.x, at.y, 0xffd84a, 2.4);
     this.director.title(LINES.gold);
-    this.floatText(at.x, at.y + 30, `+${Math.round(CONFIG.coins.gold * this.session.run.perks.coins)} koin`, '#ffd84a', 40);
+    this.floatText(at.x, at.y + 30, `+${Math.round(CONFIG.coins.gold * this.session.run.perks.coins)} ${t('koin')}`, '#ffd84a', 40);
     for (let i = 0; i < (this.calm ? 5 : 14); i++) {
       const a = Math.random() * Math.PI * 2;
       const r = Math.random() * 1.3;
@@ -1219,7 +1220,7 @@ export class PlayScene extends Phaser.Scene {
     const egg = id ? findEgg(id) : undefined;
     if (egg) void loadMoods(this.game, egg);
     const s = this.layout.s;
-    const label = this.add.text(0, 0, LINES.crowd, { fontFamily: FONT, fontSize: '32px', color: '#ffffff', stroke: '#d92323', strokeThickness: 10 }).setOrigin(0.5).setDepth(7500).setResolution(this.density);
+    const label = this.add.text(0, 0, t(LINES.crowd), { fontFamily: FONT, fontSize: '32px', color: '#ffffff', stroke: '#d92323', strokeThickness: 10 }).setOrigin(0.5).setDepth(7500).setResolution(this.density);
     const crash = id === 'cekcok-matic';
     // [tekstur, geser x, geser z, ikut lompat-lompat]
     const cast: [string, number, number, boolean][] = crash
@@ -1338,7 +1339,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private text(x: number, y: number, text: string, color: string, size: number, stroke = 8): Phaser.GameObjects.Text {
-    return this.add.text(x, y, text, { fontFamily: FONT, fontSize: `${Math.round(size)}px`, color, stroke: '#2a2233', strokeThickness: stroke }).setOrigin(0.5).setDepth(8000).setResolution(this.density);
+    return this.add.text(x, y, t(text), { fontFamily: FONT, fontSize: `${Math.round(size)}px`, color, stroke: '#2a2233', strokeThickness: stroke }).setOrigin(0.5).setDepth(8000).setResolution(this.density);
   }
   private floatText(x: number, y: number, text: string, color: string, size: number): void {
     const t = this.text(x, Math.max(120, y), text, color, size);

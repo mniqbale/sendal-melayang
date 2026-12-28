@@ -76,6 +76,7 @@ Mulai dari [CONTRIBUTING.md](CONTRIBUTING.md). Yang bisa langsung dikerjakan:
 - [Mengisi suara](docs/MENAMBAH-SUARA.md)
 - [Mengganti gambar tokoh](docs/MENAMBAH-GAMBAR.md)
 - [Membuat map](docs/MENAMBAH-MAP.md)
+- [Menerjemahkan ke bahasa Inggris](docs/MENERJEMAHKAN.md)
 
 ## Menerbitkan
 

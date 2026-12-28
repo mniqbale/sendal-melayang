@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Phaser from 'phaser';
 import { makeLayout, type Layout } from '../core/layout';
 import { metersOf, photoName } from '../art/photos';
@@ -294,13 +295,13 @@ export class EggScene extends Phaser.Scene {
       this.feel(name, 'kaget');
     }
     if (!this.calm) this.cameras.main.shake(220, 0.012);
-    const stamp = result.points ? this.player.egg.stamp : 'SALAH ORANG!';
-    const t = this.label(this.l.w / 2, this.l.h * 0.24, stamp, Math.min(150, this.l.w / (stamp.length * 0.62)), '#ffcf33').setAngle(-7).setDepth(85).setScale(1.6);
-    this.ui.add(t);
-    this.tweens.add({ targets: t, scale: 1, duration: 130, ease: 'Quad.In' });
-    this.tweens.add({ targets: t, alpha: 0, delay: 900, duration: 250, onComplete: () => t.destroy() });
+    const stamp = t(result.points ? this.player.egg.stamp : 'SALAH ORANG!');
+    const mark = this.label(this.l.w / 2, this.l.h * 0.24, stamp, Math.min(150, this.l.w / (stamp.length * 0.62)), '#ffcf33').setAngle(-7).setDepth(85).setScale(1.6);
+    this.ui.add(mark);
+    this.tweens.add({ targets: mark, scale: 1, duration: 130, ease: 'Quad.In' });
+    this.tweens.add({ targets: mark, alpha: 0, delay: 900, duration: 250, onComplete: () => mark.destroy() });
     if (result.points) {
-      const note = this.label(this.l.w / 2, this.l.h * 0.24 + 92, `${result.interrupted ? 'Alasannya kepotong!  ' : ''}+${result.points}`, 40).setDepth(85);
+      const note = this.label(this.l.w / 2, this.l.h * 0.24 + 92, `${result.interrupted ? `${t('Alasannya kepotong!')}  ` : ''}+${result.points}`, 40).setDepth(85);
       this.ui.add(note);
       this.tweens.add({ targets: note, alpha: 0, delay: 1500, duration: 300, onComplete: () => note.destroy() });
     }
@@ -327,7 +328,7 @@ export class EggScene extends Phaser.Scene {
     this.hooks.say(cast.name, line.text);
     this.bubble?.destroy();
     const { w } = this.l;
-    const text = this.add.text(0, 0, line.text, {
+    const text = this.add.text(0, 0, t(line.text), {
       fontFamily: FONT, fontSize: `${Math.min(46, w / 17) * (line.text.length > 34 ? 0.8 : 1)}px`, color: line.excuse ? '#d92323' : '#2a2233', align: 'center', wordWrap: { width: Math.min(430, w * 0.56) },
     }).setOrigin(0.5).setResolution(this.k);
     const bw = text.width + 48;
@@ -375,7 +376,7 @@ export class EggScene extends Phaser.Scene {
   }
 
   private label(x: number, y: number, text: string, size: number, color = '#ffffff'): Phaser.GameObjects.Text {
-    return this.add.text(x, y, text, { fontFamily: FONT, fontSize: `${Math.round(size)}px`, color, stroke: '#2a2233', strokeThickness: Math.max(6, size / 7) })
+    return this.add.text(x, y, t(text), { fontFamily: FONT, fontSize: `${Math.round(size)}px`, color, stroke: '#2a2233', strokeThickness: Math.max(6, size / 7) })
       .setOrigin(0.5).setDepth(92).setResolution(this.k);
   }
 }

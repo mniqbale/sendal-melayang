@@ -1,3 +1,4 @@
+import { LANG, missing, setLang, t, tr, watchPage, type Lang } from './i18n';
 import Phaser from 'phaser';
 import './ui/style.css';
 import { UNLOCK, allStars, isOpen } from './core/unlocks';
@@ -32,6 +33,7 @@ type State = 'menu' | 'playing' | 'paused' | 'intro' | 'egg' | 'result' | 'coach
 /** Mode uji membuka tombol untuk memunculkan egg. Tidak ada di versi rilis. */
 const TEST_MODE = import.meta.env.DEV || import.meta.env.MODE === 'uji';
 
+watchPage(document.body);
 const saved = storage.load();
 let map = MAPS.find((m) => m.id === saved.map && isOpen(saved, m.id)) ?? MAPS[0]!;
 /** Mode uji: semua lokasi dibuka tanpa mengubah simpanan. */
@@ -120,7 +122,7 @@ const scene = new PlayScene(
 
 const eggScene = new EggScene(
   {
-    say: (name, text) => announce(`${name}: ${text}`),
+    say: (name, text) => announce(`${t(name)}: ${t(text)}`),
     done: (egg, result, watched) => {
       if (state !== 'egg') return;
       // Dilewati berarti belum diikuti: karakternya tetap terkunci dan kejadiannya bisa muncul lagi.
@@ -142,7 +144,7 @@ const eggScene = new EggScene(
       scene.scene.resume();
       scene.scene.setVisible(true);
       const opened = Object.values(violations).filter((v) => v.unlockedBy === egg.id);
-      announce(fresh && opened.length ? `Karakter langka terbuka: ${opened.map((v) => v.name).join(', ')}!` : watched ? `${egg.title}, bubar!` : 'Dilewati. Ikuti sampai habis buat membuka karakternya.');
+      announce(fresh && opened.length ? tr`Karakter langka terbuka: ${opened.map((v) => t(v.name)).join(', ')}!` : watched ? tr`${egg.title}, bubar!` : 'Dilewati. Ikuti sampai habis buat membuka karakternya.');
       sound.music('play');
       scene.eggDone(result, watched);
       if (resizeAfterEgg) {
@@ -208,14 +210,14 @@ function startPlay(): void {
   counted = emptyTally();
   storage.save(saved);
   scene.startRun(packed);
-  if (packed.length) announce(`Bekal: ${SNACKS.filter((x) => packed.includes(x.id)).map((x) => x.name).join(', ')}`);
+  if (packed.length) announce(tr`Bekal: ${SNACKS.filter((x) => packed.includes(x.id)).map((x) => t(x.name)).join(', ')}`);
   const from = Number(el.from.value) || 1;
   // Lompat ke level yang belum terbuka cuma bisa di mode uji.
   skipped = from > 1 && from > (saved.best[map.id]?.level ?? 0);
   // Mode uji punya tombol curang, jadi skornya tidak pernah dikirim.
   ticket = skipped || TEST_MODE ? Promise.resolve(null) : takeTicket(map.id, from);
   if (from > 1) introduce(map.level(from));
-  else if (!packed.length) announce(`Misi: ${map.level(1).missions[0]!.text}`);
+  else if (!packed.length) announce(tr`Misi: ${map.level(1).missions[0]!.text}`);
   if (graduate) {
     // Baru lulus latihan: level 1 masih menjelaskan Mode Murka dan cara naik level.
     graduate = false;
@@ -476,8 +478,14 @@ function applySettings(): void {
     sound.setVolume(bus, saved.volume[bus] / 100);
   }
 }
+/** Pilihan bahasa di layar pembuka dan Pengaturan. Di tengah permainan disembunyikan, karena halamannya dimuat ulang. */
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-lang]')) {
+  b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+  b.addEventListener('click', () => setLang(b.dataset.lang as Lang));
+}
 function openSettings(): void {
   applySettings();
+  document.getElementById('lang-row')!.hidden = state !== 'menu';
   el.settings.showModal();
 }
 
@@ -693,4 +701,4 @@ if (import.meta.env.PROD && !TEST_MODE && 'serviceWorker' in navigator && window
 }
 
 // Pegangan untuk uji otomatis. Tidak ikut ke versi rilis.
-if (TEST_MODE) Object.assign(window, { __scene: scene, __egg: eggScene, __game: game, __openEgg: openEgg });
+if (TEST_MODE) Object.assign(window, { __scene: scene, __egg: eggScene, __game: game, __openEgg: openEgg, __missing: missing });

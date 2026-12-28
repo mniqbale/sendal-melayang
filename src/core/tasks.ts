@@ -1,4 +1,5 @@
 /** Tugas harian dan pencapaian: alasan buat balik lagi besok, dan sumber koin tambahan. */
+import { LOCALE } from '../i18n';
 import type { Saved } from './storage';
 
 /** Yang dihitung selama bermain. */
@@ -59,7 +60,7 @@ const ladder = (id: string, have: Feat['have'], steps: readonly [need: number, c
   steps.map(([need, coins], i) => ({ id: `${id}-${'abcdefgh'[i]}`, need, coins, have, text: text(need) }));
 
 export const FEATS: readonly Feat[][] = [
-  ladder('tampol', (s) => sum(Object.values(s.book)), [[100, 50], [500, 120], [2000, 300], [6000, 800]], (n) => `Tindak ${n.toLocaleString('id-ID')} pelanggar`),
+  ladder('tampol', (s) => sum(Object.values(s.book)), [[100, 50], [500, 120], [2000, 300], [6000, 800]], (n) => `Tindak ${n.toLocaleString(LOCALE)} pelanggar`),
   ladder('level', (s) => Math.max(0, ...Object.values(s.best).map((b) => b.level)), [[6, 60], [11, 150], [16, 300], [21, 600]], (n) => `Sampai level ${n} di map mana pun`),
   ladder('bintang', (s) => sum(Object.values(s.stars).flat()), [[15, 60], [45, 200], [90, 450], [150, 1000]], (n) => `Kumpulkan ${n} bintang di semua map`),
   ladder('viral', (s) => s.eggs.length, [[1, 60], [3, 150], [6, 350], [9, 900]], (n) => `Ikuti ${n} kejadian viral yang berbeda`),

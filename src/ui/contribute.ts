@@ -1,4 +1,5 @@
 /** Halaman Kontribusi: kotak ide, Papan Jasa, dan kolaborasi. */
+import { tr } from '../i18n';
 import { PHOTOS } from '../art/photos';
 import { CONTRIBUTE, CONTRIBUTORS } from '../contribute';
 import { asText, CATEGORIES, LIMIT, problem, tidy, type Idea, type IdeaField } from '../core/idea';
@@ -133,7 +134,7 @@ function ideaForm(): HTMLElement {
       go.disabled = false;
       go.textContent = 'Kirim idenya!';
       if (answer === 'ok') {
-        echo.textContent = `"${tidy(idea).title}" bakal dibaca pembuatnya. Kalau jadi masuk game, namamu muncul di Papan Jasa.`;
+        echo.textContent = tr`"${tidy(idea).title}" bakal dibaca pembuatnya. Kalau jadi masuk game, namamu muncul di Papan Jasa.`;
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus();

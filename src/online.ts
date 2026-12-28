@@ -1,4 +1,6 @@
 /** Papan Skor online. Semua kegagalan jaringan dianggap biasa: game-nya tetap jalan tanpa ini. */
+import { LOCALE, tr } from './i18n';
+
 export const BOARD_URL = 'https://bhljdicmvtrzlggkhsfo.supabase.co/functions/v1/papan-skor' as string;
 
 /** name null: disembunyikan karena dilaporkan. id null: baris contoh. */
@@ -59,9 +61,9 @@ export function parseSpot(raw: unknown): Spot | null {
 }
 /** Posisi 1 sampai 100 ditulis persis. Di bawah itu cukup kira-kira, dibulatkan ke 50 atau 100 terdekat. */
 export function rankText(rank: number): string {
-  if (rank <= 100) return `Posisi ${rank}`;
+  if (rank <= 100) return tr`Posisi ${rank}`;
   const step = rank < 1000 ? 50 : 100;
-  return `Sekitar posisi ${new Intl.NumberFormat('id-ID').format(Math.max(100, Math.round(rank / step) * step))}`;
+  return tr`Sekitar posisi ${new Intl.NumberFormat(LOCALE).format(Math.max(100, Math.round(rank / step) * step))}`;
 }
 
 /** Dua huruf negara jadi emoji bendera (digambar oleh font Twemoji, karena Windows tidak punya). */

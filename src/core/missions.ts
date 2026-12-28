@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n';
 import type { Run } from './run';
 import type { Level, Mission, MissionKind, Violation } from './types';
 
@@ -28,12 +29,12 @@ export function missionsFor(l: Draft, focus?: string): { missions: Mission[]; fo
     { kind: 'calm', need: 50, text: 'Kota Kacau di bawah 50% di akhir' },
   ];
   const keep = guard[(n - 1) % guard.length]!;
-  const name = (id: string): string => l.violations.find((v) => v.id === id)?.name.toLowerCase() ?? id;
+  const name = (id: string): string => t(l.violations.find((v) => v.id === id)?.name ?? id).toLowerCase();
   const kindMission = (id: string): Mission => {
     const need = Math.max(3, Math.min(7, Math.round(traffic(l) * 0.16)));
-    return { kind: 'kind', need, of: id, text: `Tindak ${need} ${name(id)}` };
+    return { kind: 'kind', need, of: id, text: tr`Tindak ${need} ${name(id)}` };
   };
-  if (l.boss) return { missions: [{ kind: 'boss', need: 1, text: `Tumbangkan ${l.boss.name}` }, keep] };
+  if (l.boss) return { missions: [{ kind: 'boss', need: 1, text: tr`Tumbangkan ${l.boss.name}` }, keep] };
   if (l.convoy) return { missions: [{ kind: 'convoy', need: 1, text: 'Bubarkan konvoinya' }, keep] };
   if (focus) return { missions: [kindMission(focus), keep], focus };
   const slaps = Math.max(8, Math.min(30, Math.round(traffic(l) * 0.55)));

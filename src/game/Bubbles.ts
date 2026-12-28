@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import Phaser from 'phaser';
 import type { Layout } from '../core/layout';
 import { FONT } from './style';
@@ -24,13 +25,14 @@ export class Bubbles {
    * `quiet`: celetukan lewat, lebih kecil, dan mengalah kalau ada dialog lain.
    * `seconds`: lama rekaman suaranya; tanpa rekaman, lamanya ikut panjang kalimat.
    */
-  say(who: string, text: string, head: () => Point | null, seconds = 0, color = '#2a2233', quiet = false): boolean {
+  say(who: string, line: string, head: () => Point | null, seconds = 0, color = '#2a2233', quiet = false): boolean {
     const start = head();
     if (!start || (quiet && this.list.some((b) => b.who !== who))) return false;
     if (!quiet) this.list.filter((b) => b.quiet && b.who !== who).forEach((b) => this.remove(b));
     this.drop(who);
     // Paling banyak tiga balon sekaligus, supaya tetap terbaca.
     while (this.list.length >= 3) this.remove(this.list[0]!);
+    const text = t(line);
     const l = this.layout();
     // Ukuran dihitung dari piksel layar sebenarnya: di HP satu satuan jalan lebih kecil dari satu piksel.
     const k = l.w / innerWidth;

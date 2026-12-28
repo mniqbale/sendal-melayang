@@ -1,8 +1,9 @@
+import { LOCALE, tr } from '../i18n';
 import type { Saved } from '../core/storage';
 import { FEATS, claimFeat, claimTask, currentFeats, refreshDaily, rewardsReady, tasksOf } from '../core/tasks';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
-const num = new Intl.NumberFormat('id-ID');
+const num = new Intl.NumberFormat(LOCALE);
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -21,7 +22,7 @@ function row(text: string, have: number, need: number, coins: number, got: boole
   b.type = 'button';
   if (!got) b.append(make('span', num.format(coins), 'coin'));
   b.disabled = got || have < need;
-  b.setAttribute('aria-label', got ? `${text}, beres` : `${have >= need ? 'Ambil' : 'Hadiah'} ${coins} koin: ${text}`);
+  b.setAttribute('aria-label', got ? tr`${text}, beres` : tr`${have >= need ? 'Ambil' : 'Hadiah'} ${coins} koin: ${text}`);
   b.addEventListener('click', take);
   li.append(info, b);
   return li;

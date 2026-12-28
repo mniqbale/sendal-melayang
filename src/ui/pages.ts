@@ -1,4 +1,5 @@
 /** Halaman Petunjuk dan Pembuat. */
+import { t, tr } from '../i18n';
 import qrcode from 'qrcode-generator';
 import { heroArt, DEFAULT_LOOK } from '../art/hero';
 import { dataUri } from '../art/sprites';
@@ -83,7 +84,7 @@ async function qrisCard(text: string, amount: number, sample: boolean): Promise<
     await logo.decode();
     const k = Math.min(360 / logo.naturalWidth, 100 / logo.naturalHeight);
     g.drawImage(logo, (w - logo.naturalWidth * k) / 2, 36, logo.naturalWidth * k, logo.naturalHeight * k);
-  } else line('Bayar pakai QRIS', 100, '800 48px Nunito, sans-serif');
+  } else line(t('Bayar pakai QRIS'), 100, '800 48px Nunito, sans-serif');
   line(rupiah(amount), 218, '400 84px "Lilita One", sans-serif', '#d92323');
   const qr = encode(text);
   const n = qr.getModuleCount();
@@ -123,7 +124,7 @@ function treatBox(source: string, sample: boolean): HTMLElement {
   const pay = make('div', '', 'pay');
   const sum = make('strong');
   const qr = make('img');
-  const to = make('p', `Penerima: ${payee(source, sample)}`, 'to');
+  const to = make('p', tr`Penerima: ${payee(source, sample)}`, 'to');
   const warn = make('p', '', 'warn');
   warn.setAttribute('role', 'status');
   const head = CREATOR.treat.logo ? Object.assign(make('img', '', 'logo'), { src: CREATOR.treat.logo, alt: 'QRIS' }) : make('p', 'Bayar pakai QRIS', 'to');
@@ -153,13 +154,13 @@ function treatBox(source: string, sample: boolean): HTMLElement {
     [...list.children].forEach((b, i) => b.setAttribute('aria-checked', String(i === chosen)));
     const ok = validAmount(amount);
     pay.hidden = !ok;
-    warn.textContent = ok ? '' : `Isi antara ${rupiah(AMOUNT.min)} dan ${rupiah(AMOUNT.max)}, ya.`;
+    warn.textContent = ok ? '' : tr`Isi antara ${rupiah(AMOUNT.min)} dan ${rupiah(AMOUNT.max)}, ya.`;
     if (!ok) return;
     amountNow = amount;
     saved.textContent = '';
     sum.textContent = rupiah(amount);
     qr.src = dataUri(qrImage(fillAmount ? withAmount(source, amount) : source));
-    qr.alt = `QRIS ${rupiah(amount)} untuk ${payee(source, sample)}`;
+    qr.alt = tr`QRIS ${rupiah(amount)} untuk ${payee(source, sample)}`;
   };
   list.append(...menu.map((m, i) => {
     const b = make('button');

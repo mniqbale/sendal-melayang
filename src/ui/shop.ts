@@ -1,3 +1,4 @@
+import { LOCALE, t, tr } from '../i18n';
 import { dressable, outfitted } from '../art/outfit';
 import { heroArt, itemIcon } from '../art/hero';
 import { dataUri } from '../art/sprites';
@@ -5,7 +6,7 @@ import { PHOTOS } from '../art/photos';
 import { COMBOS, ITEMS, SKILLS, SLOTS, SNACKS, activeCombos, buy, lookOf, matches, nextPrice, skillPrice, skillTier, starter, tierOf, train, worn, type Closet, type Combo, type Item, type Slot } from '../gear';
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
-const num = new Intl.NumberFormat('id-ID');
+const num = new Intl.NumberFormat(LOCALE);
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -36,12 +37,12 @@ function discover(s: ShopState): void {
   for (const c of activeCombos(s)) {
     if (s.combos.includes(c.id)) continue;
     s.combos.push(c.id);
-    news = `Kombo rahasia: ${c.name}! ${c.text}, plus tombol Kombo dengan kekuatan baru.`;
+    news = tr`Kombo rahasia: ${c.name}! ${c.text}, plus tombol Kombo dengan kekuatan baru.`;
     return;
   }
   // Tinggal satu barang lagi: kasih tahu, biar penasarannya terarah.
   const close = COMBOS.find((c) => !s.combos.includes(c.id) && matches(s, c) === c.needs.length - 1);
-  if (close) news += ` Hmm, ${close.needs.length - 1} barang yang dipakai cocok. Kurang satu lagi buat kombo!`;
+  if (close) news = t(news) + tr` Hmm, ${close.needs.length - 1} barang yang dipakai cocok. Kurang satu lagi buat kombo!`;
 }
 
 function row(s: ShopState, i: Item, hooks: ShopHooks): HTMLLIElement {
@@ -63,7 +64,7 @@ function row(s: ShopState, i: Item, hooks: ShopHooks): HTMLLIElement {
     for (let n = 1; n <= 3; n++) stars.append(make('i', '', n <= tier ? 'full' : ''));
     text.append(stars, make('p', i.text[Math.max(0, tier - 1)], 'perk'));
     const next = tier > 0 ? (i.text as readonly string[])[tier] : undefined;
-    if (next) text.append(make('p', `Naik tingkat: ${next}`, 'next'));
+    if (next) text.append(make('p', tr`Naik tingkat: ${next}`, 'next'));
   }
   const act = make('div', '', 'act');
   const button = (label: string, run: () => void, price?: number): void => {
@@ -82,7 +83,7 @@ function row(s: ShopState, i: Item, hooks: ShopHooks): HTMLLIElement {
   const price = nextPrice(s, i);
   if (tier && !on) button('Pakai', () => {
     s.wear[i.slot] = i.id;
-    news = `${i.name} dipakai.`;
+    news = tr`${i.name} dipakai.`;
     discover(s);
     hooks.changed(false);
     showShop(s, hooks);
@@ -92,7 +93,7 @@ function row(s: ShopState, i: Item, hooks: ShopHooks): HTMLLIElement {
     const left = buy(s, i, s.coins);
     if (left === null) return;
     s.coins = left;
-    news = tier ? `${i.name} naik ke tingkat ${tier + 1}.` : `${i.name} langsung dipakai!`;
+    news = tier ? tr`${i.name} naik ke tingkat ${tier + 1}.` : tr`${i.name} langsung dipakai!`;
     discover(s);
     hooks.changed(true);
     showShop(s, hooks);
@@ -112,9 +113,9 @@ function comboRows(s: ShopState, hooks: ShopHooks): HTMLLIElement[] {
     const poster = known ? PHOTOS[COMBO_PHOTO[c.ulti.id] ?? ''] : undefined;
     if (poster) li.append(Object.assign(new Image(), { src: poster, alt: '', className: 'poster' }));
     li.append(make('h3', known ? c.name : '???'), make('p', known ? c.text : c.clue, known ? 'perk' : ''));
-    if (known) li.append(make('p', c.needs.map((id) => ITEMS.find((i) => i.id === id)!.name).join(' + ')));
+    if (known) li.append(make('p', c.needs.map((id) => t(ITEMS.find((i) => i.id === id)!.name)).join(' + ')));
     const seen = s.ultis.includes(c.ulti.id);
-    if (known || seen) li.append(make('p', seen ? `Kekuatan kombo: ${c.ulti.name} ${c.ulti.text}` : 'Kekuatan kombo: ??? Pakai setelannya, nampol beruntun sampai tombol Kombo penuh, lalu tekan.', 'next'));
+    if (known || seen) li.append(make('p', seen ? tr`Kekuatan kombo: ${c.ulti.name} ${c.ulti.text}` : 'Kekuatan kombo: ??? Pakai setelannya, nampol beruntun sampai tombol Kombo penuh, lalu tekan.', 'next'));
     const n = matches(s, c);
     const dots = make('p', '', 'match');
     for (let i = 0; i < c.needs.length; i++) dots.append(make('i', '', i < n ? 'full' : ''));
@@ -170,12 +171,12 @@ function skillRows(s: ShopState, hooks: ShopHooks): HTMLLIElement[] {
     const price = skillPrice(s, k);
     return offer(s, {
       name: k.name, blurb: k.blurb, pic: k.icon, dots: [n, 5], perk: k.text(Math.max(1, n)), price, button: n ? 'Tingkatkan' : 'Mulai latihan', done: 'Sudah mentok',
-      ...(n && price !== null ? { next: `Berikutnya: ${k.text(n + 1)}` } : {}),
+      ...(n && price !== null ? { next: tr`Berikutnya: ${k.text(n + 1)}` } : {}),
     }, () => {
       const left = train(s, k, s.coins);
       if (left === null) return;
       s.coins = left;
-      news = `${k.name} naik ke tingkat ${n + 1}.`;
+      news = tr`${k.name} naik ke tingkat ${n + 1}.`;
       hooks.changed(true);
       showShop(s, hooks);
     });
@@ -189,7 +190,7 @@ function snackRows(s: ShopState, hooks: ShopHooks): HTMLLIElement[] {
       if (s.coins < k.price || s.snacks.includes(k.id)) return;
       s.coins -= k.price;
       s.snacks.push(k.id);
-      news = `${k.name} dibungkus buat permainan berikutnya.`;
+      news = tr`${k.name} dibungkus buat permainan berikutnya.`;
       hooks.changed(true);
       showShop(s, hooks);
     });

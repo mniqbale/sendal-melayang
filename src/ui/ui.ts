@@ -1,3 +1,4 @@
+import { LOCALE, t, tr } from '../i18n';
 import { SAMPLE_CAR, dataUri } from '../art/sprites';
 import { PHOTOS, cardPhoto, photoFor, photoName } from '../art/photos';
 import logoUrl from '../../assets/logo.webp?url';
@@ -24,7 +25,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
   if (!el) throw new Error(`Elemen #${id} tidak ada`);
   return el as T;
 };
-const num = new Intl.NumberFormat('id-ID');
+const num = new Intl.NumberFormat(LOCALE);
 
 export const el = {
   hud: $('hud'), menu: $('menu'), emak: $<HTMLButtonElement>('emak'), jurus: $<HTMLButtonElement>('jurus'), emosi: $('emosi'), play: $<HTMLButtonElement>('play'), skip: $('skip'), wait: $('wait'), waitFill: $('wait-fill'),
@@ -49,7 +50,8 @@ const coins = $('coins'), score = $('score'), time = $('time'), levelText = $('l
 const chaosFill = chaos.querySelector('i')!;
 const city = chaos.parentElement!;
 
-const setText = (node: HTMLElement, text: string): void => {
+const setText = (node: HTMLElement, source: string): void => {
+  const text = t(source);
   if (node.textContent !== text) node.textContent = text;
 };
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = ''): HTMLElementTagNameMap[K] => {
@@ -72,7 +74,7 @@ function card(a: Violation | Decoy): HTMLLIElement {
   const bad = isViolation(a);
   if (bad) li.dataset.rule = a.behavior;
   li.classList.toggle('no', !bad);
-  li.append(cardPicture(a), make('b', a.name), a.hint, make('em', !bad ? 'Jangan ditampol!' : a.punishment === 'escort' ? `Ditegur! +${a.points}` : `Tampol! +${a.points}`));
+  li.append(cardPicture(a), make('b', a.name), t(a.hint), make('em', !bad ? 'Jangan ditampol!' : a.punishment === 'escort' ? `Ditegur! +${a.points}` : `Tampol! +${a.points}`));
   return li;
 }
 
@@ -115,7 +117,7 @@ export function showMaps(s: Saved, current: GameMap, open: (m: GameMap) => boole
       b.classList.remove('shake');
       void b.offsetWidth;
       b.classList.add('shake');
-      say(`Kumpulkan ${UNLOCK[m.id]! - allStars(s)} bintang lagi untuk membuka ${m.name}.`);
+      say(tr`Kumpulkan ${UNLOCK[m.id]! - allStars(s)} bintang lagi untuk membuka ${m.name}.`);
     });
     return b;
   });
@@ -154,7 +156,7 @@ function missionRow(text: string, done?: boolean): HTMLLIElement {
 /** opened: nama lokasi yang baru saja terbuka. */
 export function showIntro(level: Level, report?: LevelReport, opened?: string): void {
   $('intro-unlock').hidden = !opened;
-  $('intro-unlock').textContent = opened ? `Map baru terbuka: ${opened}! Pilih di menu utama.` : '';
+  $('intro-unlock').textContent = opened ? tr`Map baru terbuka: ${opened}! Pilih di menu utama.` : '';
   $('intro-result').hidden = !report;
   if (report) {
     const row = $('intro-stars');
@@ -166,7 +168,7 @@ export function showIntro(level: Level, report?: LevelReport, opened?: string): 
       ...(report.coins ? [Object.assign(make('li', `Bonus bintang +${report.coins} koin`), { className: 'bonus' })] : []),
     );
   }
-  $('intro-missions').replaceChildren(missionRow(level.boss ? `Bertahan sampai ${level.boss.name} pergi` : `Bertahan ${level.seconds} detik`), ...level.missions.map((m) => missionRow(m.text)));
+  $('intro-missions').replaceChildren(missionRow(level.boss ? tr`Bertahan sampai ${level.boss.name} pergi` : `Bertahan ${level.seconds} detik`), ...level.missions.map((m) => missionRow(m.text)));
   el.intro.classList.toggle('boss', !!level.boss);
   $('intro-level').textContent = `Level ${level.number}`;
   $('intro-title').textContent = level.title;
@@ -206,7 +208,7 @@ function updateBoss(s: Session): void {
   if (bossBox.hidden !== !v) bossBox.hidden = !v;
   if (!v?.boss) return;
   const weak = v.boss.mode === 'talk';
-  setText(bossName, weak ? `${v.violation!.name} lengah, sikat!` : v.violation!.name);
+  setText(bossName, weak ? tr`${v.violation!.name} lengah, sikat!` : v.violation!.name);
   bossBox.classList.toggle('weak', weak);
   const pct = Math.ceil((v.boss.hp / v.boss.max) * 100);
   (bossBar.firstElementChild as HTMLElement).style.transform = `scaleX(${pct / 100})`;
@@ -289,10 +291,10 @@ async function showPaper(s: Session, isRecord: boolean, place: string): Promise<
   el.share.disabled = true;
   $('share-note').textContent = '';
   const score = num.format(r.score);
-  paper.alt = `Koran Kabar Sendal. ${news.headline}. ${news.lead} Skor ${score}, level ${s.level.number}${isRecord ? ', rekor baru' : ''}.`;
+  paper.alt = tr`Koran Kabar Sendal. ${news.headline}. ${news.lead} Skor ${score}, level ${s.level.number}.`;
   const canvas = await drawPaper({
     ...news, place, bossPhoto: s.level.boss && PHOTOS[photoName(`cut:${s.level.boss.id}`) ?? ''],
-    stats: [[isRecord ? 'Rekor baru!' : 'Skor', score], ['Level', String(s.level.number)], ['Ditindak', String([...r.hits.values()].reduce((a, b) => a + b, 0))], ['Beruntun', String(r.bestCombo)]],
+    stats: [[t(isRecord ? 'Rekor baru!' : 'Skor'), score], ['Level', String(s.level.number)], [t('Ditindak'), String([...r.hits.values()].reduce((a, b) => a + b, 0))], [t('Beruntun'), String(r.bestCombo)]],
   });
   const blob = await new Promise<Blob | null>((done) => { canvas.toBlob(done, 'image/png'); });
   // Pemain sudah main lagi sebelum korannya selesai dicetak.
@@ -355,7 +357,7 @@ function placesOf(id: string): string {
   return MAPS.filter((m) => {
     const l = m.level(9);
     return [...l.violations, ...l.decoys, ...(l.siren ? [l.siren] : []), ...gangOf(m)].some((x) => x.id === id);
-  }).map((m) => m.name).join(', ');
+  }).map((m) => t(m.name)).join(', ');
 }
 
 const found = (s: Saved, list: readonly { id: string }[]): number => list.filter((x) => x.id in s.book).length;
@@ -381,13 +383,13 @@ function actorRow(s: Saved, a: Violation | Decoy): HTMLLIElement {
     const did = bad && a.punishment === 'escort' ? 'Ditegur' : 'Ditampol';
     text.append(
       make('span', a.hint), document.createElement('br'),
-      Object.assign(make('span', bad ? (n ? `${did} ${num.format(n)} kali` : 'Pernah lewat, belum ditindak') : 'Tertib. Jangan ditampol!'), { className: 'tag' }),
+      Object.assign(make('span', bad ? (n ? tr`${did} ${num.format(n)} kali` : 'Pernah lewat, belum ditindak') : 'Tertib. Jangan ditampol!'), { className: 'tag' }),
       document.createElement('br'), ...a.quips.map((q) => make('q', q)),
     );
   }
   const rare = isViolation(a) && a.unlockedBy ? EGGS.find((e) => e.id === a.unlockedBy) : undefined;
-  const where = isViolation(a) && a.place ? `Di luar jalan raya (${a.place === 'trotoar' ? 'trotoar' : 'depan toko'}), semua map mulai level 2.` : isViolation(a) && a.boss ? `Pertama ketemu: ${MAPS.map((m) => `${m.name} level ${[5, 10, 15, 20].find((n) => m.level(n).boss?.id === a.id) ?? 5}`).join(', ')}.` : undefined;
-  text.append(make('small', where ?? (rare ? s.eggs.includes(rare.id) ? `Langka. Muncul di semua map, terbuka dari kejadian viral "${rare.title}".` : `Karakter rahasia. Ikuti kejadian viral di map ${MAPS.filter((m) => m.eggs.includes(rare.id)).map((m) => m.name).join(' atau ')} sampai habis untuk membukanya.` : `Muncul di: ${placesOf(a.id)}`)));
+  const where = isViolation(a) && a.place ? tr`Di luar jalan raya (${a.place === 'trotoar' ? 'trotoar' : 'depan toko'}), semua map mulai level 2.` : isViolation(a) && a.boss ? tr`Pertama ketemu: ${MAPS.map((m) => tr`${m.name} level ${[5, 10, 15, 20].find((n) => m.level(n).boss?.id === a.id) ?? 5}`).join(', ')}.` : undefined;
+  text.append(make('small', where ?? (rare ? s.eggs.includes(rare.id) ? tr`Langka. Muncul di semua map, terbuka dari kejadian viral "${rare.title}".` : tr`Karakter rahasia. Ikuti kejadian viral di map ${MAPS.filter((m) => m.eggs.includes(rare.id)).map((m) => t(m.name)).join(t(' atau '))} sampai habis untuk membukanya.` : tr`Muncul di: ${placesOf(a.id)}`)));
   // Karakter langka yang belum terbuka dirahasiakan sepenuhnya: tanpa nama, tanpa siluet.
   li.append(rare && !known ? Object.assign(make('span', '?'), { className: 'secret' }) : cardPicture(a), text);
   return li;
@@ -418,7 +420,7 @@ export function showBook(s: Saved, onTest?: (id: string) => void): void {
     const known = s.eggs.includes(egg.id);
     li.classList.toggle('locked', !known);
     const text = make('div');
-    text.append(make('h3', known ? egg.title : '???'), known ? egg.basis : 'Belum ketemu.', make('small', `Muncul di: ${MAPS.filter((m) => m.eggs.includes(egg.id)).map((m) => m.name).join(', ')}`));
+    text.append(make('h3', known ? egg.title : '???'), known ? egg.basis : 'Belum ketemu.', make('small', tr`Muncul di: ${MAPS.filter((m) => m.eggs.includes(egg.id)).map((m) => t(m.name)).join(', ')}`));
     const [who, first] = Object.entries(egg.cast).find(([w]) => photoFor(`egg:${egg.id}:${w}`)) ?? Object.entries(egg.cast)[0]!;
     li.append(known ? picture(first.sprite, photoFor(`egg:${egg.id}:${who}`) ?? undefined) : Object.assign(make('span', '?'), { className: 'secret' }), text);
     if (onTest) {

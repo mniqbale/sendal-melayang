@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { CONFIG } from './config';
 import { missionsFor, targets } from './missions';
 import type { Decoy, Level, Mood, Violation } from './types';
@@ -66,7 +67,7 @@ export function makeLevels(steps: readonly Step[], t: Tuning): (n: number) => Le
     const known = targets(violations).map((v) => v.id);
     const themes = THEMES.filter((x) => !x.of || known.includes(x.of) || violations.some((v) => v.id === x.of));
     const theme = late > 0 && !convoy && !boss ? themes[(late - 1) % themes.length] : undefined;
-    const step: Step = boss ? { title: `Bos: ${boss.name}`, intro: [boss], note: 'Dia lengah waktu ngoceh: tampolanmu dua kali lebih sakit. Jangan sampai dia kabur.' }
+    const step: Step = boss ? { title: tr`Bos: ${boss.name}`, intro: [boss], note: 'Dia lengah waktu ngoceh: tampolanmu dua kali lebih sakit. Jangan sampai dia kabur.' }
       : steps[k - 1] ?? { title: theme?.title ?? t.endless, note: theme?.note, intro: [], ...(convoy ? {} : k % 2 ? { siren: t.siren } : { gang: t.gang, siren: t.gang ? undefined : t.siren }) };
     const speed = 1 + 1.75 * ease(k, 9) + Math.max(0, n - 11) * 0.1;
     const gap = tight + (spawn - tight) * (1 - ease(k, 5.5));

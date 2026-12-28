@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n';
 import type { Blame } from './run';
 import type { Session } from './session';
 
@@ -39,20 +40,20 @@ export function writeNews(s: Session, names: Names, record: boolean, pick: numbe
   const blame = blameOf(s);
   const cause = blame ? CAUSE[blame] : 'tidak diketahui';
   const ad = ADS[pick % ADS.length]!;
-  const more = total ? `${total} pelanggar sempat ditindak sebelum kota menyerah di level ${n}.` : `Kota menyerah di level ${n} tanpa satu sendal pun mendarat.`;
+  const more = total ? tr`${total} pelanggar sempat ditindak sebelum kota menyerah di level ${n}.` : tr`Kota menyerah di level ${n} tanpa satu sendal pun mendarat.`;
   const base = { ad, cause };
   if (s.boss === 'here' || s.boss === 'gone') {
     const boss = s.level.boss!.name;
-    return { ...base, photo: 'boss', headline: `${boss} menguasai jalan, warga gigit sendal`, lead: `Pak Soleh sudah melawan, tapi ${boss} masih terlalu banyak gaya. ${more}`, caption: `${boss}, tertawa di lokasi.` };
+    return { ...base, photo: 'boss', headline: tr`${boss} menguasai jalan, warga gigit sendal`, lead: tr`Pak Soleh sudah melawan, tapi ${boss} masih terlalu banyak gaya. ${more}`, caption: tr`${boss}, tertawa di lokasi.` };
   }
-  if (!total) return { ...base, photo: 'malu', headline: 'Sendal nganggur, kota bubar sendiri', lead: `Saksi mata melihat Pak Soleh berdiri saja di trotoar. ${more}`, caption: 'Pak Soleh mengaku sedang menghemat sendal.' };
-  if (r.wrong >= 6 && r.wrong * 2 >= total) return { ...base, photo: 'malu', headline: `${r.wrong} orang tak bersalah kena sendal nyasar`, lead: `Korban terakhir: ${(s.lastWrong ?? 'pengendara biasa').toLowerCase()}. "Saya cuma lewat," katanya. ${more}`, caption: 'Pak Soleh minta maaf sambil sembunyikan sendal.' };
+  if (!total) return { ...base, photo: 'malu', headline: 'Sendal nganggur, kota bubar sendiri', lead: tr`Saksi mata melihat Pak Soleh berdiri saja di trotoar. ${more}`, caption: 'Pak Soleh mengaku sedang menghemat sendal.' };
+  if (r.wrong >= 6 && r.wrong * 2 >= total) return { ...base, photo: 'malu', headline: tr`${r.wrong} orang tak bersalah kena sendal nyasar`, lead: tr`Korban terakhir: ${(t(s.lastWrong ?? 'Pengendara biasa')).toLowerCase()}. "Saya cuma lewat," katanya. ${more}`, caption: 'Pak Soleh minta maaf sambil sembunyikan sendal.' };
   if (r.bossesBeaten) {
     const beaten = r.bossesBeaten;
-    return { ...base, photo: 'bangga', headline: beaten > 1 ? `${beaten} bos jalanan tumbang oleh sendal jepit` : s.lastBoss?.boss?.news ?? 'Bos jalanan tumbang oleh sendal jepit', lead: `Warga sempat sujud syukur di zebra cross. Sayangnya, ${cause} bikin kota kacau lagi. ${more}`, caption: 'Pak Soleh dan sendalnya yang legendaris.' };
+    return { ...base, photo: 'bangga', headline: beaten > 1 ? tr`${beaten} bos jalanan tumbang oleh sendal jepit` : s.lastBoss?.boss?.news ?? 'Bos jalanan tumbang oleh sendal jepit', lead: tr`Warga sempat sujud syukur di zebra cross. Sayangnya, ${cause} bikin kota kacau lagi. ${more}`, caption: 'Pak Soleh dan sendalnya yang legendaris.' };
   }
-  if (record) return { ...base, photo: 'bangga', headline: 'Rekor baru! Sendal Pak Soleh pecahkan sejarah', lead: `Belum pernah kota bertahan selama ini. Penyebab bubarnya: ${cause}. ${more}`, caption: 'Pak Soleh menolak sendalnya dimuseumkan.' };
-  if (r.convoysBeaten) return { ...base, photo: 'marah', headline: 'Konvoi tot-tot bubar diseruduk emak-emak', lead: `Sein kiri, belok kanan, konvoi tercerai-berai. Tapi ${cause} tetap bikin kota kacau. ${more}`, caption: 'Pak Soleh memantau dari trotoar.' };
-  if (top && topN >= 4) return { ...base, photo: 'marah', headline: `${cap(top.name.toLowerCase())} ${top.gentle ? 'ditegur' : 'ditampol'} ${topN} kali dalam sehari`, lead: `Pihak yang bersangkutan mengaku tidak kapok. Kota akhirnya kacau karena ${cause}. ${more}`, caption: 'Pak Soleh, sesaat sebelum sendal mendarat.' };
-  return { ...base, photo: 'malu', headline: 'Kota kacau balau, Pak Soleh cari sendal sebelah', lead: `Penyebab utamanya ${cause}. ${more}`, caption: 'Pak Soleh berjanji besok lebih fokus.' };
+  if (record) return { ...base, photo: 'bangga', headline: 'Rekor baru! Sendal Pak Soleh pecahkan sejarah', lead: tr`Belum pernah kota bertahan selama ini. Penyebab bubarnya: ${cause}. ${more}`, caption: 'Pak Soleh menolak sendalnya dimuseumkan.' };
+  if (r.convoysBeaten) return { ...base, photo: 'marah', headline: 'Konvoi tot-tot bubar diseruduk emak-emak', lead: tr`Sein kiri, belok kanan, konvoi tercerai-berai. Tapi ${cause} tetap bikin kota kacau. ${more}`, caption: 'Pak Soleh memantau dari trotoar.' };
+  if (top && topN >= 4) return { ...base, photo: 'marah', headline: tr`${cap(t(top.name).toLowerCase())} ${top.gentle ? 'ditegur' : 'ditampol'} ${topN} kali dalam sehari`, lead: tr`Pihak yang bersangkutan mengaku tidak kapok. Kota akhirnya kacau karena ${cause}. ${more}`, caption: 'Pak Soleh, sesaat sebelum sendal mendarat.' };
+  return { ...base, photo: 'malu', headline: 'Kota kacau balau, Pak Soleh cari sendal sebelah', lead: tr`Penyebab utamanya ${cause}. ${more}`, caption: 'Pak Soleh berjanji besok lebih fokus.' };
 }

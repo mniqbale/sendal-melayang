@@ -1,4 +1,5 @@
 /** Papan Skor: kirim skor barusan, dan peringkat tiap map. */
+import { LANG, LOCALE, tr } from '../i18n';
 import { MAPS } from '../maps';
 import type { Saved } from '../core/storage';
 import { countryOf } from '../core/zones';
@@ -13,8 +14,8 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''
   if (cls) node.className = cls;
   return node;
 };
-const num = new Intl.NumberFormat('id-ID');
-const places = new Intl.DisplayNames(['id'], { type: 'region', fallback: 'code' });
+const num = new Intl.NumberFormat(LOCALE);
+const places = new Intl.DisplayNames([LANG], { type: 'region', fallback: 'code' });
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 
 const WHY: Readonly<Record<string, string>> = {
@@ -61,7 +62,7 @@ const reported = new Set<number>();
 /** Tombol lapor, ditekan dua kali supaya tidak kepencet. */
 function reportButton(id: number, name: string): HTMLButtonElement {
   const b = Object.assign(make('button', '!', 'report'), { type: 'button', title: 'Laporkan nama ini' });
-  b.setAttribute('aria-label', `Laporkan nama ${name}`);
+  b.setAttribute('aria-label', tr`Laporkan nama ${name}`);
   const done = (text: string): void => {
     b.textContent = text;
     b.disabled = true;
@@ -100,6 +101,7 @@ function rowOf(r: Row, i: number, own: boolean): HTMLLIElement {
   const li = make('li', '', [i < 3 && `top${i + 1}`, own && 'me'].filter(Boolean).join(' '));
   const who = make('div');
   const name = make('b', r.name ?? 'Disembunyikan', r.name ? '' : 'masked');
+  if (r.name) name.translate = false;
   if (r.name) name.title = r.name;
   who.append(name, make('span', `Level ${r.level}`));
   li.append(make('em', String(i + 1)), flagIcon(r.country), who, make('strong', num.format(r.score)));
@@ -199,7 +201,7 @@ function entry(result: Result, h: BoardHooks, done: () => void): HTMLElement {
       saved.player.name = shown;
       h.save();
       trial = h.test ? { map: result.map, name: shown, score: result.score, level: result.level } : null;
-      const good = make('p', out.rank ? `${rankText(out.rank)} minggu ini!` : 'Mode uji: skornya nggak benar-benar dikirim.', 'placed');
+      const good = make('p', out.rank ? tr`${rankText(out.rank)} minggu ini!` : 'Mode uji: skornya nggak benar-benar dikirim.', 'placed');
       good.setAttribute('role', 'status');
       form.replaceWith(good);
       all = false;

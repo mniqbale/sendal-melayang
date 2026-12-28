@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n';
 import { PHOTOS } from '../art/photos';
 import type { News } from '../core/news';
 
@@ -60,12 +61,13 @@ function photo(img: HTMLImageElement, w: number, h: number, close: boolean): HTM
 }
 
 /** Halaman depan koran sebagai satu gambar: yang dilihat pemain sama dengan yang dibagikan. */
-export async function drawPaper(p: Paper): Promise<HTMLCanvasElement> {
+export async function drawPaper(raw: Paper): Promise<HTMLCanvasElement> {
   await Promise.all([document.fonts.load(`40px ${FACE}`), document.fonts.load(`700 40px ${BODY}`)]);
-  const img = await load(p.photo === 'boss' ? p.bossPhoto : PHOTOS[{ malu: 'heroOops', marah: 'heroRageSlap', bangga: 'heroIdle' }[p.photo]]);
+  const img = await load(raw.photo === 'boss' ? raw.bossPhoto : PHOTOS[{ malu: 'heroOops', marah: 'heroRageSlap', bangga: 'heroIdle' }[raw.photo]]);
   const c = document.createElement('canvas').getContext('2d')!;
   c.canvas.width = W;
   // Ukur dulu supaya tinggi kertas pas dengan isinya.
+  const p: Paper = { ...raw, headline: t(raw.headline), lead: t(raw.lead), caption: t(raw.caption), ad: t(raw.ad) };
   const size = p.headline.length > 44 ? 74 : 86;
   c.font = `${size}px ${FACE}`;
   const head = wrap(c, p.headline, W - 80);
@@ -88,15 +90,17 @@ export async function drawPaper(p: Paper): Promise<HTMLCanvasElement> {
   // Kepala koran
   c.textAlign = 'center';
   c.fillStyle = '#d92323';
+  const masthead = t('KABAR SENDAL');
   c.font = `104px ${FACE}`;
-  c.fillText('KABAR SENDAL', W / 2, 118);
+  c.font = `${Math.floor(Math.min(104, (104 * (W - 80)) / c.measureText(masthead).width))}px ${FACE}`;
+  c.fillText(masthead, W / 2, 118);
   c.fillStyle = INK;
   c.fillRect(40, 138, W - 80, 6);
   c.font = `800 25px ${BODY}`;
   c.textAlign = 'left';
-  c.fillText(`Liputan ${p.place}`, 40, 178);
+  c.fillText(tr`Liputan ${p.place}`, 40, 178);
   c.textAlign = 'right';
-  c.fillText('Terbit kalau ada yang ditampol', W - 40, 178);
+  c.fillText(t('Terbit kalau ada yang ditampol'), W - 40, 178);
   c.fillRect(40, 192, W - 80, 2);
   // Judul
   c.textAlign = 'left';
@@ -133,6 +137,6 @@ export async function drawPaper(p: Paper): Promise<HTMLCanvasElement> {
   ad.forEach((t, i) => c.fillText(t, W / 2, adY + 42 + i * 35));
   c.font = `36px ${FACE}`;
   c.fillStyle = '#d92323';
-  c.fillText('Main juga: Sendal Melayang', W / 2, c.canvas.height - 34);
+  c.fillText(t('Main juga: Sendal Melayang'), W / 2, c.canvas.height - 34);
   return c.canvas;
 }
